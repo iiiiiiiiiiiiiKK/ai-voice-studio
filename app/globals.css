@@ -22,7 +22,7 @@ h1{font-size:26px;margin:6px 0 2px;letter-spacing:-.02em}
 .topbar-main h1{white-space:nowrap}
 .topbar-actions{flex:none;display:flex;gap:8px}
 .github-btn{flex:none;width:44px;height:44px;margin-top:2px;display:flex;align-items:center;justify-content:center;
-  color:var(--text);background:var(--card);border:1px solid var(--border);border-radius:14px;text-decoration:none;
+  color:var(--text);background:transparent;border:none;text-decoration:none;
   transition:transform .15s,opacity .15s}
 .github-btn:active{transform:scale(.96);opacity:.8}
 .card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:16px;margin-bottom:14px}
