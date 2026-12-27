@@ -83,6 +83,29 @@ async function peaksOf(blob, n = 48) {
   } catch { return Array.from({ length: n }, () => 0.3 + Math.random() * 0.4); }
 }
 
+
+/* ---------- 细线图标（统一 SVG，currentColor） ---------- */
+const ICON_PATHS = {
+  mic: <><rect x="9" y="2.5" width="6" height="11" rx="3" /><path d="M5.5 11a6.5 6.5 0 0 0 13 0" /><path d="M12 17.5V21" /></>,
+  headphones: <><path d="M4 15v-2.5a8 8 0 0 1 16 0V15" /><rect x="3" y="14" width="4" height="7" rx="1.6" /><rect x="17" y="14" width="4" height="7" rx="1.6" /></>,
+  folder: <path d="M3 7.5A1.5 1.5 0 0 1 4.5 6h4l2 2.5h9A1.5 1.5 0 0 1 21 10v7.5a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 17.5Z" />,
+  sliders: <><path d="M4 7h9M17 7h3M4 12h3M11 12h9M4 17h11M19 17h1" /><circle cx="15" cy="7" r="2" /><circle cx="9" cy="12" r="2" /><circle cx="17" cy="17" r="2" /></>,
+  play: <path d="M8 5.5v13l11-6.5Z" fill="currentColor" stroke="none" />,
+  pause: <><rect x="6.5" y="5" width="3.6" height="14" rx="1" fill="currentColor" stroke="none" /><rect x="13.9" y="5" width="3.6" height="14" rx="1" fill="currentColor" stroke="none" /></>,
+  download: <><path d="M12 4v11M7.5 11 12 15.5 16.5 11" /><path d="M4.5 19.5h15" /></>,
+  upload: <><path d="M12 15V4M7.5 8 12 3.5 16.5 8" /><path d="M4.5 19.5h15" /></>,
+  share: <><path d="M12 15V4M7.5 8 12 3.5 16.5 8" /><path d="M5 13v6.5A1.5 1.5 0 0 0 6.5 21h11a1.5 1.5 0 0 0 1.5-1.5V13" /></>,
+  trash: <><path d="M4.5 6.5h15M9.5 6V4.5A1.5 1.5 0 0 1 11 3h2a1.5 1.5 0 0 1 1.5 1.5V6" /><path d="M6.5 6.5l1 13A1.5 1.5 0 0 0 9 21h6a1.5 1.5 0 0 0 1.5-1.5l1-13" /></>,
+  pencil: <path d="M16.8 4.2a2.1 2.1 0 0 1 3 3L8 19l-4 1 1-4Z" />,
+};
+function Icon({ name, size = 22 }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"
+      style={{ flex: "none", verticalAlign: "-4px" }}>{ICON_PATHS[name]}</svg>
+  );
+}
+
 /* ---------- 播放器 ---------- */
 function Player({ blob, url, title, onExport, onShare }) {
   const audioRef = useRef(null);
@@ -102,7 +125,7 @@ function Player({ blob, url, title, onExport, onShare }) {
         <button className="play-btn" aria-label="播放/暂停" onClick={() => {
           const a = audioRef.current; if (!a) return;
           playing ? a.pause() : a.play();
-        }}>{playing ? "❚❚" : "▶"}</button>
+        }}>{playing ? <Icon name="pause" size={20} /> : <Icon name="play" size={20} />}</button>
         <div className="wave" onClick={(e) => {
           const a = audioRef.current; if (!a || !dur) return;
           const r = e.currentTarget.getBoundingClientRect();
@@ -122,8 +145,8 @@ function Player({ blob, url, title, onExport, onShare }) {
         onTimeUpdate={(e) => setProg(e.target.currentTime)} />
       {(onExport || onShare) && (
         <div className="row" style={{ marginTop: 10 }}>
-          {onExport && <button className="btn-secondary" onClick={onExport}>⬇ 导出</button>}
-          {onShare && <button className="btn-secondary" onClick={onShare}>↗ 系统分享</button>}
+          {onExport && <button className="btn-secondary" onClick={onExport}><Icon name="download" size={17} /> 导出</button>}
+          {onShare && <button className="btn-secondary" onClick={onShare}><Icon name="share" size={17} /> 系统分享</button>}
         </div>
       )}
     </div>
@@ -435,7 +458,7 @@ export default function Home() {
             </div>
             <div style={{ height: 14 }} />
             <button className="btn-primary" disabled={busy} onClick={generate}>
-              {busy ? "生成中…" : providerKeyReady ? "🎙 生成语音"
+              {busy ? "生成中…" : providerKeyReady ? <><Icon name="mic" size={18} /> 生成语音</>
                 : provider === "minimax" ? "先填 MiniMax Key 再生成"
                 : provider === "custom" ? "先配置自定义接口再生成" : "先填 Fish Key 再生成"}
             </button>
@@ -529,7 +552,7 @@ export default function Home() {
           <div className="card">
             <p className="label">素材库（保存在本机浏览器）</p>
             <button className="btn-primary" onClick={() => fileRef.current?.click()}>
-              ⬆ 导入音频 / 视频提取声音
+              <Icon name="upload" size={17} /> 导入音频 / 视频提取声音
             </button>
             <input ref={fileRef} type="file" accept="audio/*,video/mp4,video/quicktime,.mp3,.wav,.m4a,.aac,.flac,.mp4,.mov"
                    style={{ display: "none" }}
@@ -547,10 +570,10 @@ export default function Home() {
                 <button className="icon-btn" title="重命名" onClick={async () => {
                   const name = prompt("新名称", a.name);
                   if (name) { await idbPut({ ...a, name }); refreshAssets(); }
-                }}>✎</button>
+                }}><Icon name="pencil" size={18} /></button>
                 <button className="icon-btn danger" title="删除" onClick={async () => {
                   if (confirm(`删除「${a.name}」？`)) { await idbDel(a.id); refreshAssets(); }
-                }}>🗑</button>
+                }}><Icon name="trash" size={18} /></button>
               </div>
               <div style={{ height: 10 }} />
               <Player blob={a.blob}
@@ -673,10 +696,10 @@ export default function Home() {
       </p>
 
       <nav className="bottom-nav"><div className="inner">
-        {[["create", "🎙", "Create"], ["voices", "🎧", "Voices"],
-          ["library", "🗂", "Library"], ["settings", "⚙", "Settings"]].map(([id, ico, label]) => (
+        {[["create", "mic", "Create"], ["voices", "headphones", "Voices"],
+          ["library", "folder", "Library"], ["settings", "sliders", "Settings"]].map(([id, ico, label]) => (
           <button key={id} className={tab === id ? "on" : ""} onClick={() => setTab(id)}>
-            <span className="ico">{ico}</span>{label}
+            <span className="ico"><Icon name={ico} size={23} /></span>{label}
           </button>
         ))}
       </div></nav>
