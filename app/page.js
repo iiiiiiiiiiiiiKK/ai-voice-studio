@@ -184,6 +184,7 @@ export default function Home() {
   const [versions, setVersions] = useState([]);
   const [assets, setAssets] = useState([]);
   const [newVoice, setNewVoice] = useState({ name: "", referenceId: "" });
+  const [copiedRef, setCopiedRef] = useState("");
   const [provider, setProvider] = useState("fish");
   const [mmKey, setMmKey] = useState("");
   const [mmKeyInput, setMmKeyInput] = useState("");
@@ -227,6 +228,18 @@ export default function Home() {
     localStorage.setItem("avs-custom-voices", JSON.stringify(list));
   };
   const refreshAssets = () => idbAll().then(setAssets).catch(() => {});
+  const copyRef = async (id) => {
+    try { await navigator.clipboard.writeText(id); }
+    catch {
+      const ta = document.createElement("textarea");
+      ta.value = id; ta.style.position = "fixed"; ta.style.opacity = "0";
+      document.body.appendChild(ta); ta.select();
+      try { document.execCommand("copy"); } catch {}
+      ta.remove();
+    }
+    setCopiedRef(id);
+    setTimeout(() => setCopiedRef((c) => (c === id ? "" : c)), 1600);
+  };
 
   const switchProvider = (id) => { setProvider(id); localStorage.setItem("avs-provider", id); };
   const saveCustomCfg = (cfg) => {
@@ -507,9 +520,12 @@ export default function Home() {
                   </div>
                   <span className={`badge ${v.slug ? "" : "mine"}`}>{v.slug ? "内置音色" : "我的音色 · Fish"}</span>
                 </div>
-                {v.slug
-                  ? <Player url={`/voices/${v.slug}.mp3`} />
-                  : <p className="small">reference_id：{v.referenceId.slice(0, 8)}…</p>}
+                <button type="button" title="点按复制 reference_id"
+                        className={`voice-ref ${copiedRef === v.referenceId ? "copied" : ""}`}
+                        onClick={() => copyRef(v.referenceId)}>
+                  {copiedRef === v.referenceId ? "已复制：" : "reference_id："}{v.referenceId}
+                </button>
+                {v.slug && <Player url={`/voices/${v.slug}.mp3`} />}
                 <div className="row" style={{ marginTop: 10 }}>
                   <button className="btn-secondary" onClick={() => { switchProvider("fish"); setVoiceId(v.referenceId); setTab("create"); }}>
                     使用
