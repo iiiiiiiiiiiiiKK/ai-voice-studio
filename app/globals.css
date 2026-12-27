@@ -94,7 +94,7 @@ a{color:inherit}
 .bottom-nav button{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;
   font-size:11px;color:var(--muted);padding:4px 0;min-height:48px}
 .bottom-nav button.on{color:var(--text);font-weight:600}
-.bottom-nav .ico{font-size:20px;line-height:1}
+.bottom-nav .ico{display:flex;line-height:0}
 input[type=range]{width:100%;accent-color:var(--text)}
 .lib-item{display:flex;gap:12px;align-items:center}
 .lib-item .grow{flex:1;min-width:0}
