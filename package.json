@@ -1,0 +1,1 @@
+{"dependencies":{"next":"15.5.9","react":"19.1.0","react-dom":"19.1.0"},"description":"AI Voice Studio — 开源 AI 配音工作台，内置 18 个 Fish Audio 克隆音色，访客填自己的 Fish API Key 即可生成","license":"MIT","name":"ai-voice-studio","private":true,"scripts":{"build":"next build","dev":"next dev","start":"next start"},"version":"1.0.0"}
