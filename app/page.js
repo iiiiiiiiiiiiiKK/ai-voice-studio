@@ -505,7 +505,7 @@ export default function Home() {
                     <div className="voice-name">{v.name}</div>
                     <div className="voice-tags">{v.tags || "自定义音色"}</div>
                   </div>
-                  <span className={`badge ${v.slug ? "" : "mine"}`}>{v.slug ? "内置音色 · Fish 专属" : "我的音色 · Fish"}</span>
+                  <span className={`badge ${v.slug ? "" : "mine"}`}>{v.slug ? "内置音色" : "我的音色 · Fish"}</span>
                 </div>
                 {v.slug
                   ? <Player url={`/voices/${v.slug}.mp3`} />
