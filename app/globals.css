@@ -58,7 +58,14 @@ input[type=text],input[type=password],select{width:100%;background:var(--card2);
   .voice-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
 .voice-card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);
-  padding:16px;min-width:0;width:100%}
+  padding:16px;min-width:0;width:100%;container-type:inline-size}
+.voice-ref{display:block;width:100%;text-align:left;padding:2px 0;margin:-6px 0 8px;color:var(--muted);
+  font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  font-size:min(11px,3.55cqw);letter-spacing:-.2px;line-height:1.4;
+  white-space:nowrap;overflow:hidden;user-select:all}
+.voice-ref:active{transform:none;opacity:.6}
+.voice-ref.copied{color:#128a4c}
+[data-theme="dark"] .voice-ref.copied{color:#3fb96f}
 .voice-card.sel{border-color:var(--text);border-width:1.5px}
 .voice-head{display:flex;gap:12px;align-items:center;margin-bottom:12px;min-width:0}
 .voice-head-text{flex:1;min-width:0}
