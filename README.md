@@ -4,7 +4,9 @@
 
 ## 在线使用
 
-打开部署网址 → Settings 填入 Fish API Key → Create 选音色、输入文本 → 生成。
+在线网址：https://ai-voice-studio-one.vercel.app
+
+打开网址 → Settings 填入 Fish API Key → Create 选音色、输入文本 → 生成。
 
 还没有 Fish Key？到 [fish.audio](https://fish.audio) 注册，在 API 页面创建 Key。免费模型 `s3-pro-free` 不扣费。
 
