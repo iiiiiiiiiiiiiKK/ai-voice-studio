@@ -1,21 +1,25 @@
 # AI Voice Studio — 开源 AI 配音工作台
 
-内置 18 个 Fish Audio 克隆音色，填入你自己的 Fish API Key 即可生成语音、试听、导出。无需注册本站账号，Key 只存在你自己的浏览器里。
+内置 18 个 Fish Audio 克隆音色，支持 Fish Audio / MiniMax / 自定义 OpenAI 兼容接口三家，填入你自己的 API Key 即可生成语音、试听、导出。无需注册本站账号，Key 只存在你自己的浏览器里。作者 [@oAdam新新](https://x.com/0xkillcoin)。
 
 ## 在线使用
 
 在线网址：https://ai-voice-studio-one.vercel.app
 
-打开网址 → Settings 填入 Fish API Key → Create 选音色、输入文本 → 生成。
+打开网址 → Settings 填入对应服务商 API Key → Create 选服务商和音色、输入文本 → 生成。
 
 还没有 Fish Key？到 [fish.audio](https://fish.audio) 注册，在 API 页面创建 Key。免费模型 `s3-pro-free` 不扣费。
 
 ## 功能
 
-- **Create**：18 个内置音色 + 自定义 reference_id、模型选择（s3-pro-free 免费 / s2.1-pro 等付费）、语速、MP3/WAV 格式、多版本保留、波形试听、导出与系统分享
-- **Voices**：音色卡片、试听、点「使用」加载到 Create、添加自己的 Fish reference_id（存浏览器本地）
+- **Create**：三家服务商切换（Fish Audio / MiniMax / 自定义）
+  - Fish Audio：18 个内置音色 + 自定义 reference_id、模型选择（s3-pro-free 免费 / s2.1-pro 等付费）、语速
+  - MiniMax：国内/国际区域、speech-02-hd 等模型、常用音色预设 + 手填 Voice ID、语速/音量/音调/情绪
+  - 自定义：OpenAI 兼容接口（Base URL + API Key + Model + Voice），只允许 https 公网地址
+  - 通用：MP3/WAV 格式、多版本保留、波形试听、导出与系统分享
+- **Voices**：内置音色卡（Fish 专属）、试听、点「使用」加载到 Create、添加自己的 Fish reference_id（存浏览器本地）
 - **Library**：生成与导入的音频存 IndexedDB，试听/导出/重命名/删除；导入本地音频，或从 MP4/MOV 视频提取声音（浏览器本地解码转 WAV PCM16，不上传）
-- **Settings**：Fish Key 管理（localStorage）、连接测试、深浅主题、备份导出/导入（不含 Key）
+- **Settings**：三家配置分开管理（localStorage）、各自连接测试、深浅主题、备份导出/导入（不含 Key）
 - iPhone 优先的 iOS 风格界面，深浅两套主题
 
 ## 内置音色
@@ -45,7 +49,7 @@
 
 ## 隐私
 
-- API Key 只保存在你浏览器 localStorage，生成时经本站服务端 `/api/tts` 转发给 Fish Audio，不落盘、不记日志。
+- API Key 只保存在你浏览器 localStorage，生成时经本站服务端代理（`/api/tts`、`/api/tts-minimax`、`/api/tts-custom`）转发给对应服务商，不落盘、不记日志。
 - 素材库音频只存在你浏览器 IndexedDB，不上传服务器。
 - 导入的视频在浏览器本地解码提取声音。
 
@@ -66,7 +70,7 @@ npx vercel --prod
 
 ## 技术栈
 
-Next.js App Router · React · Fish Audio TTS API · IndexedDB
+Next.js App Router · React · Fish Audio / MiniMax / OpenAI 兼容 TTS API · IndexedDB
 
 ## 许可证
 

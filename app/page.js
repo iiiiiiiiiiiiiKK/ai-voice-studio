@@ -130,6 +130,19 @@ function Player({ blob, url, title, onExport, onShare }) {
   );
 }
 
+const PROVIDERS = [["fish", "Fish Audio"], ["minimax", "MiniMax"], ["custom", "自定义"]];
+const MINIMAX_MODELS = ["speech-02-hd", "speech-02-turbo", "speech-2.8-hd", "speech-2.8-turbo",
+  "speech-2.6-hd", "speech-2.6-turbo", "speech-01-hd", "speech-01-turbo"];
+const MINIMAX_VOICES = [
+  ["female-tianmei", "甜美女声 female-tianmei"], ["female-shaonv", "少女音 female-shaonv"],
+  ["female-yujie", "御姐音 female-yujie"], ["male-qn-qingse", "青涩男声 male-qn-qingse"],
+  ["male-qn-jingying", "精英男声 male-qn-jingying"], ["presenter_female", "女主持 presenter_female"],
+  ["presenter_male", "男主持 presenter_male"], ["audiobook_female_1", "有声书女声 audiobook_female_1"],
+];
+const MINIMAX_EMOTIONS = [["auto", "自动"], ["happy", "开心"], ["sad", "悲伤"], ["angry", "生气"],
+  ["fearful", "害怕"], ["disgusted", "厌恶"], ["surprised", "惊讶"], ["calm", "平静"],
+  ["fluent", "流畅"], ["whisper", "耳语"]];
+
 /* ---------- 主应用 ---------- */
 export default function Home() {
   const [tab, setTab] = useState("create");
@@ -148,6 +161,18 @@ export default function Home() {
   const [versions, setVersions] = useState([]);
   const [assets, setAssets] = useState([]);
   const [newVoice, setNewVoice] = useState({ name: "", referenceId: "" });
+  const [provider, setProvider] = useState("fish");
+  const [mmKey, setMmKey] = useState("");
+  const [mmKeyInput, setMmKeyInput] = useState("");
+  const [mmRegion, setMmRegion] = useState("cn");
+  const [mmModel, setMmModel] = useState("speech-02-hd");
+  const [mmVoice, setMmVoice] = useState("female-tianmei");
+  const [mmVoiceCustom, setMmVoiceCustom] = useState("");
+  const [mmVol, setMmVol] = useState(1);
+  const [mmPitch, setMmPitch] = useState(0);
+  const [mmEmotion, setMmEmotion] = useState("auto");
+  const [customCfg, setCustomCfg] = useState({ baseUrl: "", apiKey: "", model: "", voice: "" });
+  const [customInput, setCustomInput] = useState({ baseUrl: "", apiKey: "", model: "", voice: "" });
   const fileRef = useRef(null);
   const backupRef = useRef(null);
 
@@ -158,6 +183,14 @@ export default function Home() {
     const t = localStorage.getItem("avs-theme") || "dark";
     setTheme(t); document.documentElement.dataset.theme = t;
     setApiKey(localStorage.getItem("avs-fish-key") || "");
+    setProvider(localStorage.getItem("avs-provider") || "fish");
+    setMmKey(localStorage.getItem("avs-minimax-key") || "");
+    setMmRegion(localStorage.getItem("avs-minimax-region") || "cn");
+    try {
+      const cfg = JSON.parse(localStorage.getItem("avs-custom-cfg") || "{}");
+      const merged = { baseUrl: "", apiKey: "", model: "", voice: "", ...cfg };
+      setCustomCfg(merged); setCustomInput(merged);
+    } catch {}
     try { setCustomVoices(JSON.parse(localStorage.getItem("avs-custom-voices") || "[]")); } catch {}
     idbAll().then(setAssets).catch(() => {});
   }, []);
@@ -172,41 +205,83 @@ export default function Home() {
   };
   const refreshAssets = () => idbAll().then(setAssets).catch(() => {});
 
+  const switchProvider = (id) => { setProvider(id); localStorage.setItem("avs-provider", id); };
+  const saveCustomCfg = (cfg) => {
+    setCustomCfg(cfg); setCustomInput(cfg);
+    localStorage.setItem("avs-custom-cfg", JSON.stringify(cfg));
+  };
+  const providerKeyReady = provider === "fish" ? !!apiKey
+    : provider === "minimax" ? !!mmKey : !!customCfg.baseUrl;
+
   async function generate() {
     setErr(""); setOkMsg("");
-    if (!apiKey) { setErr("还没有填写 Fish API Key。点下方 Settings 填入你自己的 Key 后再生成。"); setTab("settings"); return; }
     if (!text.trim()) { setErr("先输入要生成的文本。"); return; }
+    let url, headers, payload, voiceName, modelName;
+    if (provider === "minimax") {
+      if (!mmKey) { setErr("还没有填写 MiniMax API Key。点下方 Settings 填入你自己的 Key 后再生成。"); setTab("settings"); return; }
+      const vid = mmVoiceCustom.trim() || mmVoice;
+      url = "/api/tts-minimax";
+      headers = { "Content-Type": "application/json", "x-minimax-key": mmKey };
+      payload = { text, voiceId: vid, model: mmModel, speed, vol: mmVol, pitch: mmPitch,
+                  emotion: mmEmotion, format, region: mmRegion };
+      voiceName = vid; modelName = mmModel;
+    } else if (provider === "custom") {
+      if (!customCfg.baseUrl || !customCfg.model || !customCfg.voice) {
+        setErr("自定义接口还没配置完整。点下方 Settings 填 Base URL、Model 和 Voice。"); setTab("settings"); return;
+      }
+      url = "/api/tts-custom";
+      headers = { "Content-Type": "application/json", "x-custom-key": customCfg.apiKey || "" };
+      payload = { text, baseUrl: customCfg.baseUrl, model: customCfg.model,
+                  voice: customCfg.voice, format, speed };
+      voiceName = customCfg.voice; modelName = customCfg.model;
+    } else {
+      if (!apiKey) { setErr("还没有填写 Fish API Key。点下方 Settings 填入你自己的 Key 后再生成。"); setTab("settings"); return; }
+      url = "/api/tts";
+      headers = { "Content-Type": "application/json", "x-fish-key": apiKey };
+      payload = { text, referenceId: voiceId, model, format, speed };
+      voiceName = currentVoice.name; modelName = model;
+    }
     setBusy(true);
     try {
-      const r = await fetch("/api/tts", {
-        method: "POST",
-        headers: { "Content-Type": "application/json", "x-fish-key": apiKey },
-        body: JSON.stringify({ text, referenceId: voiceId, model, format, speed }),
-      });
+      const r = await fetch(url, { method: "POST", headers, body: JSON.stringify(payload) });
       if (!r.ok) {
         const j = await r.json().catch(() => ({}));
         throw new Error(j.error || `生成失败（${r.status}）`);
       }
       const blob = await r.blob();
       const v = {
-        id: Date.now(), blob, text, voiceName: currentVoice.name, model, format,
-        name: `${currentVoice.name}-${new Date().toISOString().slice(0, 19).replace(/[:T]/g, "")}.${format}`,
+        id: Date.now(), blob, text, voiceName, model: modelName, format,
+        name: `${voiceName}-${new Date().toISOString().slice(0, 19).replace(/[:T]/g, "")}.${format}`,
       };
       setVersions((prev) => [v, ...prev]);
       await idbPut({ id: v.id, name: v.name, blob, kind: "AI 生成", createdAt: v.id,
-                     note: `${currentVoice.name} · ${model}` });
+                     note: `${voiceName} · ${modelName}` });
       refreshAssets();
     } catch (e) { setErr(e.message); }
     setBusy(false);
   }
 
-  async function testKey() {
+  async function testProvider(which) {
     setErr(""); setOkMsg("");
-    const key = keyInput.trim() || apiKey;
-    if (!key) { setErr("请先填写 Fish API Key。"); return; }
+    let headers, payload = {};
+    if (which === "minimax") {
+      const key = mmKeyInput.trim() || mmKey;
+      if (!key) { setErr("请先填写 MiniMax API Key。"); return; }
+      headers = { "x-provider": "minimax", "x-minimax-key": key, "Content-Type": "application/json" };
+      payload = { region: mmRegion };
+    } else if (which === "custom") {
+      if (!customInput.baseUrl.trim()) { setErr("请先填写自定义接口 Base URL。"); return; }
+      headers = { "x-provider": "custom", "x-custom-key": customInput.apiKey.trim(),
+                  "Content-Type": "application/json" };
+      payload = { baseUrl: customInput.baseUrl.trim() };
+    } else {
+      const key = keyInput.trim() || apiKey;
+      if (!key) { setErr("请先填写 Fish API Key。"); return; }
+      headers = { "x-provider": "fish", "x-fish-key": key, "Content-Type": "application/json" };
+    }
     setBusy(true);
     try {
-      const r = await fetch("/api/test", { method: "POST", headers: { "x-fish-key": key } });
+      const r = await fetch("/api/test", { method: "POST", headers, body: JSON.stringify(payload) });
       const j = await r.json().catch(() => ({}));
       if (!r.ok) throw new Error(j.error || `验证失败（${r.status}）`);
       setOkMsg(j.message || "连接成功");
@@ -230,7 +305,8 @@ export default function Home() {
   }
 
   function exportBackup() {
-    const data = { app: "ai-voice-studio", version: 1, theme, customVoices };
+    const data = { app: "ai-voice-studio", version: 2, theme, customVoices, provider, mmRegion,
+      customCfg: { ...customCfg, apiKey: "" } };
     downloadBlob(new Blob([JSON.stringify(data, null, 2)], { type: "application/json" }),
                  "ai-voice-studio-backup.json");
   }
@@ -239,6 +315,9 @@ export default function Home() {
       const data = JSON.parse(await file.text());
       if (Array.isArray(data.customVoices)) saveCustom(data.customVoices);
       if (data.theme) applyTheme(data.theme);
+      if (data.provider) switchProvider(data.provider);
+      if (data.mmRegion) { setMmRegion(data.mmRegion); localStorage.setItem("avs-minimax-region", data.mmRegion); }
+      if (data.customCfg) saveCustomCfg({ ...customCfg, ...data.customCfg, apiKey: customCfg.apiKey });
       setOkMsg("备份已恢复（不含 API Key）");
     } catch { setErr("备份文件格式不正确"); }
   }
@@ -264,23 +343,80 @@ export default function Home() {
       {tab === "create" && (
         <>
           <div className="card">
-            <p className="label">音色（Fish Audio）</p>
-            <div className="chips">
-              {allVoices.map((v) => (
-                <button key={v.referenceId} className={`chip ${v.referenceId === voiceId ? "on" : ""}`}
-                        onClick={() => setVoiceId(v.referenceId)}>{v.name}</button>
+            <p className="label">服务商</p>
+            <div className="seg">
+              {PROVIDERS.map(([id, label]) => (
+                <button key={id} className={provider === id ? "on" : ""}
+                        onClick={() => switchProvider(id)}>{label}</button>
               ))}
             </div>
+            {provider === "fish" && (<>
+              <p className="label" style={{ marginTop: 14 }}>音色（Fish Audio 内置 18 个）</p>
+              <div className="chips">
+                {allVoices.map((v) => (
+                  <button key={v.referenceId} className={`chip ${v.referenceId === voiceId ? "on" : ""}`}
+                          onClick={() => setVoiceId(v.referenceId)}>{v.name}</button>
+                ))}
+              </div>
+            </>)}
+            {provider === "minimax" && (<>
+              <p className="label" style={{ marginTop: 14 }}>音色（MiniMax Voice ID）</p>
+              <select value={mmVoice} onChange={(e) => setMmVoice(e.target.value)}>
+                {MINIMAX_VOICES.map(([id, label]) => <option key={id} value={id}>{label}</option>)}
+              </select>
+              <div style={{ height: 10 }} />
+              <input type="text" placeholder="或手填自己的 Voice ID（克隆音色等，填了优先）"
+                     value={mmVoiceCustom} onChange={(e) => setMmVoiceCustom(e.target.value)} />
+            </>)}
+            {provider === "custom" && (<>
+              <p className="label" style={{ marginTop: 14 }}>自定义接口（OpenAI 兼容）</p>
+              <p className="small" style={{ lineHeight: 1.6 }}>
+                {customCfg.baseUrl
+                  ? <>当前：{customCfg.baseUrl} · Model {customCfg.model || "未填"} · Voice {customCfg.voice || "未填"}</>
+                  : "还没配置。点下方 Settings 填 Base URL、API Key、Model 和 Voice。"}
+              </p>
+            </>)}
             <p className="label" style={{ marginTop: 12 }}>文本</p>
             <textarea value={text} onChange={(e) => setText(e.target.value)}
               placeholder="输入要生成的文本，例如：你好呀，今天也要开心哦。" />
-            <div className="meta"><span>{text.length} 字</span><span>当前音色：{currentVoice.name}</span></div>
+            <div className="meta"><span>{text.length} 字</span><span>当前：{provider === "fish" ? currentVoice.name
+                : provider === "minimax" ? (mmVoiceCustom.trim() || mmVoice)
+                : (customCfg.voice || "自定义未配置")}</span></div>
           </div>
           <div className="card">
-            <p className="label">模型</p>
-            <select value={model} onChange={(e) => setModel(e.target.value)}>
-              {MODELS.map((m) => <option key={m.id} value={m.id}>{m.label}</option>)}
-            </select>
+            {provider === "fish" && (<>
+              <p className="label">模型</p>
+              <select value={model} onChange={(e) => setModel(e.target.value)}>
+                {MODELS.map((m) => <option key={m.id} value={m.id}>{m.label}</option>)}
+              </select>
+            </>)}
+            {provider === "minimax" && (<>
+              <p className="label">模型</p>
+              <select value={mmModel} onChange={(e) => setMmModel(e.target.value)}>
+                {MINIMAX_MODELS.map((m) => <option key={m} value={m}>{m}</option>)}
+              </select>
+              <div className="row row-stack" style={{ marginTop: 14 }}>
+                <div>
+                  <p className="label">情绪</p>
+                  <select value={mmEmotion} onChange={(e) => setMmEmotion(e.target.value)}>
+                    {MINIMAX_EMOTIONS.map(([id, label]) => <option key={id} value={id}>{label}</option>)}
+                  </select>
+                </div>
+                <div>
+                  <p className="label">音调 {mmPitch > 0 ? `+${mmPitch}` : mmPitch}</p>
+                  <input type="range" min="-12" max="12" step="1" value={mmPitch}
+                         onChange={(e) => setMmPitch(Number(e.target.value))} />
+                </div>
+              </div>
+              <p className="label" style={{ marginTop: 12 }}>音量 {mmVol.toFixed(1)}</p>
+              <input type="range" min="0.1" max="10" step="0.1" value={mmVol}
+                     onChange={(e) => setMmVol(Number(e.target.value))} />
+            </>)}
+            {provider === "custom" && (
+              <p className="small" style={{ lineHeight: 1.6 }}>
+                模型与音色在 Settings 的自定义接口里配置，这里只调语速和格式。
+              </p>
+            )}
             <div className="row row-stack" style={{ marginTop: 14 }}>
               <div>
                 <p className="label">语速 {speed.toFixed(2)}×</p>
@@ -299,12 +435,21 @@ export default function Home() {
             </div>
             <div style={{ height: 14 }} />
             <button className="btn-primary" disabled={busy} onClick={generate}>
-              {busy ? "生成中…" : apiKey ? "🎙 生成语音" : "先填 Fish Key 再生成"}
+              {busy ? "生成中…" : providerKeyReady ? "🎙 生成语音"
+                : provider === "minimax" ? "先填 MiniMax Key 再生成"
+                : provider === "custom" ? "先配置自定义接口再生成" : "先填 Fish Key 再生成"}
             </button>
-            {!apiKey && (
+            {provider === "fish" && !apiKey && (
               <p className="small" style={{ marginTop: 10, lineHeight: 1.6 }}>
                 还没有 Fish Key？到 <a href="https://fish.audio" target="_blank" rel="noreferrer">fish.audio</a> 注册，
                 在 API 页面创建 Key，然后填到 Settings。免费模型 s3-pro-free 不扣费。
+              </p>
+            )}
+            {provider === "minimax" && !mmKey && (
+              <p className="small" style={{ marginTop: 10, lineHeight: 1.6 }}>
+                还没有 MiniMax Key？到 <a href="https://platform.minimaxi.com" target="_blank" rel="noreferrer">platform.minimaxi.com</a>（国内）
+                或 <a href="https://platform.minimax.io" target="_blank" rel="noreferrer">platform.minimax.io</a>（国际）注册创建，
+                然后填到 Settings，并选对区域。
               </p>
             )}
           </div>
@@ -337,13 +482,13 @@ export default function Home() {
                     <div className="voice-name">{v.name}</div>
                     <div className="voice-tags">{v.tags || "自定义音色"}</div>
                   </div>
-                  <span className={`badge ${v.slug ? "" : "mine"}`}>{v.slug ? "内置音色" : "我的音色"}</span>
+                  <span className={`badge ${v.slug ? "" : "mine"}`}>{v.slug ? "内置音色 · Fish 专属" : "我的音色 · Fish"}</span>
                 </div>
                 {v.slug
                   ? <Player url={`/voices/${v.slug}.mp3`} />
                   : <p className="small">reference_id：{v.referenceId.slice(0, 8)}…</p>}
                 <div className="row" style={{ marginTop: 10 }}>
-                  <button className="btn-secondary" onClick={() => { setVoiceId(v.referenceId); setTab("create"); }}>
+                  <button className="btn-secondary" onClick={() => { switchProvider("fish"); setVoiceId(v.referenceId); setTab("create"); }}>
                     使用
                   </button>
                   {!v.slug && (
@@ -429,7 +574,7 @@ export default function Home() {
                 localStorage.setItem("avs-fish-key", k); setApiKey(k); setKeyInput("");
                 setOkMsg("Key 已保存到本机浏览器");
               }}>保存 Key</button>
-              <button className="btn-secondary" disabled={busy} onClick={testKey}>测试连接</button>
+              <button className="btn-secondary" disabled={busy} onClick={() => testProvider("fish")}>测试连接</button>
               {apiKey && <button className="btn-secondary danger" onClick={() => {
                 localStorage.removeItem("avs-fish-key"); setApiKey(""); setOkMsg("Key 已删除");
               }}>删除</button>}
@@ -437,6 +582,70 @@ export default function Home() {
             <p className="small" style={{ marginTop: 10, lineHeight: 1.6 }}>
               没有 Key？到 <a href="https://fish.audio" target="_blank" rel="noreferrer">fish.audio</a> 注册后在 API 页面创建。
               Key 只存在你自己的浏览器里，生成时经本站服务端转发给 Fish，不保存、不记日志。
+            </p>
+          </div>
+          <div className="card">
+            <p className="label">MiniMax API Key（只存本机浏览器）</p>
+            <div className="seg" style={{ marginBottom: 12 }}>
+              <button className={mmRegion === "cn" ? "on" : ""} onClick={() => {
+                setMmRegion("cn"); localStorage.setItem("avs-minimax-region", "cn");
+              }}>国内版</button>
+              <button className={mmRegion === "global" ? "on" : ""} onClick={() => {
+                setMmRegion("global"); localStorage.setItem("avs-minimax-region", "global");
+              }}>国际版</button>
+            </div>
+            <input type="password" placeholder={mmKey ? `已保存（尾号 ${mmKey.slice(-4)}），输入可更换` : "粘贴你的 MiniMax API Key"}
+                   value={mmKeyInput} onChange={(e) => setMmKeyInput(e.target.value)} autoComplete="off" />
+            <div className="row btn-row" style={{ marginTop: 12 }}>
+              <button className="btn-secondary" onClick={() => {
+                const k = mmKeyInput.trim();
+                if (!k) { setErr("请先粘贴 Key"); return; }
+                localStorage.setItem("avs-minimax-key", k); setMmKey(k); setMmKeyInput("");
+                setOkMsg("MiniMax Key 已保存到本机浏览器");
+              }}>保存 Key</button>
+              <button className="btn-secondary" disabled={busy} onClick={() => testProvider("minimax")}>测试连接</button>
+              {mmKey && <button className="btn-secondary danger" onClick={() => {
+                localStorage.removeItem("avs-minimax-key"); setMmKey(""); setOkMsg("MiniMax Key 已删除");
+              }}>删除</button>}
+            </div>
+            <p className="small" style={{ marginTop: 10, lineHeight: 1.6 }}>
+              没有 Key？国内到 <a href="https://platform.minimaxi.com" target="_blank" rel="noreferrer">platform.minimaxi.com</a>，
+              国际到 <a href="https://platform.minimax.io" target="_blank" rel="noreferrer">platform.minimax.io</a> 注册创建，
+              区域要和 Key 来源一致。Key 只存在你自己的浏览器里，生成时经本站服务端转发，不保存、不记日志。
+            </p>
+          </div>
+          <div className="card">
+            <p className="label">自定义接口（OpenAI 兼容，只存本机浏览器）</p>
+            <input type="text" placeholder="Base URL，如 https://api.openai.com/v1"
+                   value={customInput.baseUrl} autoComplete="off"
+                   onChange={(e) => setCustomInput({ ...customInput, baseUrl: e.target.value })} />
+            <div style={{ height: 10 }} />
+            <input type="password" placeholder={customCfg.apiKey ? `API Key 已保存（尾号 ${customCfg.apiKey.slice(-4)}），输入可更换` : "API Key"}
+                   value={customInput.apiKey} autoComplete="off"
+                   onChange={(e) => setCustomInput({ ...customInput, apiKey: e.target.value })} />
+            <div style={{ height: 10 }} />
+            <div className="row row-stack">
+              <input type="text" placeholder="Model，如 tts-1" value={customInput.model} autoComplete="off"
+                     onChange={(e) => setCustomInput({ ...customInput, model: e.target.value })} />
+              <input type="text" placeholder="Voice，如 alloy" value={customInput.voice} autoComplete="off"
+                     onChange={(e) => setCustomInput({ ...customInput, voice: e.target.value })} />
+            </div>
+            <div className="row btn-row" style={{ marginTop: 12 }}>
+              <button className="btn-secondary" onClick={() => {
+                const cfg = { baseUrl: customInput.baseUrl.trim(), apiKey: customInput.apiKey.trim(),
+                              model: customInput.model.trim(), voice: customInput.voice.trim() };
+                if (!cfg.baseUrl || !cfg.model || !cfg.voice) { setErr("Base URL、Model、Voice 都要填"); return; }
+                saveCustomCfg(cfg); setOkMsg("自定义接口已保存到本机浏览器");
+              }}>保存配置</button>
+              <button className="btn-secondary" disabled={busy} onClick={() => testProvider("custom")}>测试连接</button>
+              {customCfg.baseUrl && <button className="btn-secondary danger" onClick={() => {
+                saveCustomCfg({ baseUrl: "", apiKey: "", model: "", voice: "" });
+                setOkMsg("自定义接口配置已删除");
+              }}>删除</button>}
+            </div>
+            <p className="small" style={{ marginTop: 10, lineHeight: 1.6 }}>
+              适用于 OpenAI 及兼容 /audio/speech 的服务。只允许 https 公网地址；
+              配置只存在你自己的浏览器里，生成时经本站服务端转发，不保存、不记日志。
             </p>
           </div>
           <div className="card">
@@ -460,7 +669,7 @@ export default function Home() {
 
       <p className="footer-note">
         AI Voice Studio · MIT License<br />
-        音色为 Fish Audio unlist 模型，生成消耗你自己账户的额度（s3-pro-free 免费）
+        内置音色为 Fish Audio unlist 模型；三家生成均消耗你自己账户的额度（Fish s3-pro-free 免费）
       </p>
 
       <nav className="bottom-nav"><div className="inner">
