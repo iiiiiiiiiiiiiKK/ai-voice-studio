@@ -270,7 +270,7 @@ export default function Home() {
             <select value={model} onChange={(e) => setModel(e.target.value)}>
               {MODELS.map((m) => <option key={m.id} value={m.id}>{m.label}</option>)}
             </select>
-            <div className="row" style={{ marginTop: 14 }}>
+            <div className="row row-stack" style={{ marginTop: 14 }}>
               <div>
                 <p className="label">语速 {speed.toFixed(2)}×</p>
                 <input type="range" min="0.5" max="2" step="0.05" value={speed}
@@ -320,9 +320,14 @@ export default function Home() {
           <div className="voice-grid">
             {allVoices.map((v) => (
               <div key={v.referenceId} className={`voice-card ${v.referenceId === voiceId ? "sel" : ""}`}>
-                <div className="avatar">{v.name.slice(0, 1)}</div>
-                <div className="voice-name">{v.name}</div>
-                <div className="voice-tags">{v.tags || "自定义音色"}</div>
+                <div className="voice-head">
+                  <div className="avatar">{v.name.slice(0, 1)}</div>
+                  <div className="voice-head-text">
+                    <div className="voice-name">{v.name}</div>
+                    <div className="voice-tags">{v.tags || "自定义音色"}</div>
+                  </div>
+                  <span className={`badge ${v.slug ? "" : "mine"}`}>{v.slug ? "内置音色" : "我的音色"}</span>
+                </div>
                 {v.slug
                   ? <Player url={`/voices/${v.slug}.mp3`} />
                   : <p className="small">reference_id：{v.referenceId.slice(0, 8)}…</p>}
@@ -338,8 +343,15 @@ export default function Home() {
               </div>
             ))}
           </div>
-          <div className="card" style={{ marginTop: 14 }}>
-            <p className="label">添加自己的 Fish 音色（reference_id）</p>
+          <div className="add-voice">
+            <div className="add-voice-head">
+              <span className="badge mine">我的音色</span>
+              <span className="add-voice-title">添加自己的 Fish 音色</span>
+            </div>
+            <p className="add-voice-desc">
+              上方是本站内置音色；这里填你自己在 Fish Audio 的音色 reference_id，
+              添加后只保存在本机浏览器，和内置音色一起出现在列表与 Create 里。
+            </p>
             <input type="text" placeholder="音色名称" value={newVoice.name}
                    onChange={(e) => setNewVoice({ ...newVoice, name: e.target.value })} />
             <div style={{ height: 10 }} />
@@ -399,7 +411,7 @@ export default function Home() {
             <p className="label">Fish Audio API Key（只存本机浏览器）</p>
             <input type="password" placeholder={apiKey ? `已保存（尾号 ${apiKey.slice(-4)}），输入可更换` : "粘贴你的 Fish API Key"}
                    value={keyInput} onChange={(e) => setKeyInput(e.target.value)} autoComplete="off" />
-            <div className="row" style={{ marginTop: 12 }}>
+            <div className="row btn-row" style={{ marginTop: 12 }}>
               <button className="btn-secondary" onClick={() => {
                 const k = keyInput.trim();
                 if (!k) { setErr("请先粘贴 Key"); return; }
