@@ -180,8 +180,8 @@ input[type=range]{width:100%;accent-color:var(--brand);min-height:32px}
 .section-title{font-size:17px;font-weight:700;letter-spacing:-.01em}
 .section-title .spark{color:var(--brand)}
 .head-actions{display:flex;gap:8px;align-items:center}
-.polish-btn{min-height:44px;padding:0 16px;border-radius:999px;background:var(--brand-soft);color:var(--brand);
-  font-size:14px;font-weight:600;display:inline-flex;align-items:center;gap:6px;border:1px solid color-mix(in srgb,var(--brand) 30%,transparent)}
+.polish-btn{min-height:44px;padding:0 4px;background:transparent;color:var(--brand);
+  font-size:14px;font-weight:600;display:inline-flex;align-items:center;gap:6px;border:none}
 .mini-btn{min-height:44px;padding:0 12px;border-radius:999px;background:var(--card2);color:var(--muted);
   font-size:13px;font-weight:600;display:inline-flex;align-items:center;gap:5px;border:1px solid var(--border)}
 .text-box{background:var(--card2);border:1px solid var(--border);border-radius:16px;overflow:hidden}
@@ -233,7 +233,7 @@ input[type=range]{width:100%;accent-color:var(--brand);min-height:32px}
 @media (max-width:380px){
   .voice-pick{flex-basis:88px}
   .section-title{font-size:16px}
-  .polish-btn{padding:0 12px}
+  .polish-btn{padding:0 4px}
 }
 
 /* ---------- 创作页一屏压缩 + 虚拟头像 ---------- */
@@ -244,7 +244,7 @@ h1{font-size:24px;margin:2px 0 1px}
 .err{padding:8px 12px;margin-bottom:8px}
 .create-card{padding:14px}
 .section-head{margin:12px 0 6px}
-.text-box textarea{min-height:76px;padding:10px 12px 2px}
+.text-box textarea{min-height:96px;padding:10px 12px 2px}
 .text-toolbar{padding:0 4px 2px 12px}
 .polish-hint{margin:6px 2px 0;font-size:11px;line-height:1.4;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .voice-scroll{padding:2px 2px 4px}
