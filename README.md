@@ -1,6 +1,6 @@
 # AI Voice Studio — 开源 AI 配音工作台
 
-内置 21 个 Fish Audio 克隆音色，支持 Fish Audio / MiniMax / 自定义 OpenAI 兼容接口三家，填入你自己的 API Key 即可生成语音、试听、导出。无需注册本站账号，Key 只存在你自己的浏览器里。作者 [@oAdam新新](https://x.com/0xkillcoin)。
+内置 21 个 Fish Audio 克隆音色，支持 Fish Audio / MiniMax / 自定义 OpenAI 兼容接口三家，填入你自己的 API Key 即可生成语音、试听、导出；另有 TinyASR 本地语音转文字，浏览器里识别、不上传、不用 Key。无需注册本站账号，Key 只存在你自己的浏览器里。作者 [@oAdam新新](https://x.com/0xkillcoin)。
 
 ## 在线使用
 
@@ -17,6 +17,7 @@
   - MiniMax：国内/国际区域、speech-02-hd 等模型、常用音色预设 + 手填 Voice ID、语速/音量/音调/情绪
   - 自定义：OpenAI 兼容接口（Base URL + API Key + Model + Voice），只允许 https 公网地址
   - 通用：MP3/WAV 格式、多版本保留、波形试听、导出与系统分享
+- **Transcribe**：语音转文字。上传音频/视频（MP3/WAV/M4A/MP4/MOV）或浏览器录音，TinyASR WASM 在本机识别，简繁中文可选，结果带时间戳分段，可复制全文、导出 SRT 字幕 / TXT。模型约 38MB 首次下载后缓存，之后离线可用
 - **Voices**：内置音色卡（Fish 专属）、试听、点「使用」加载到 Create、添加自己的 Fish reference_id（存浏览器本地）
 - **Library**：生成与导入的音频存 IndexedDB，试听/导出/重命名/删除；导入本地音频，或从 MP4/MOV 视频提取声音（浏览器本地解码转 WAV PCM16，不上传）
 - **Settings**：三家配置分开管理（localStorage）、各自连接测试、深浅主题、备份导出/导入（不含 Key）
@@ -55,6 +56,7 @@
 - API Key 只保存在你浏览器 localStorage，生成时经本站服务端代理（`/api/tts`、`/api/tts-minimax`、`/api/tts-custom`）转发给对应服务商，不落盘、不记日志。
 - 素材库音频只存在你浏览器 IndexedDB，不上传服务器。
 - 导入的视频在浏览器本地解码提取声音。
+- 转写全程在浏览器本地完成，音频不上传任何服务器；模型文件从 HuggingFace 下载后缓存在本机。
 
 ## 本地运行
 
@@ -73,8 +75,12 @@ npx vercel --prod
 
 ## 技术栈
 
-Next.js App Router · React · Fish Audio / MiniMax / OpenAI 兼容 TTS API · IndexedDB
+Next.js App Router · React · Fish Audio / MiniMax / OpenAI 兼容 TTS API · TinyASR WebAssembly · IndexedDB
 
 ## 许可证
 
-MIT
+GPL-3.0-or-later，见 [LICENSE](LICENSE)。
+
+转写引擎与中文模型来自 [TinyASR](https://github.com/dkaraush/tinyasr)（Telegram 开源，GPL-3.0-or-later），
+模型托管于 [HuggingFace TelegramMessenger/TinyASR](https://huggingface.co/TelegramMessenger/TinyASR)，
+本站 `public/tinyasr/` 下的 WASM 为其官方预编译文件。

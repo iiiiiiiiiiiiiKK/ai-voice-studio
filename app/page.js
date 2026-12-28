@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
 import { BUILTIN_VOICES, MODELS } from "../lib/voices";
+import Transcribe from "./transcribe";
 
 /* ---------- IndexedDB 素材库 ---------- */
 function idb() {
@@ -97,6 +98,7 @@ const ICON_PATHS = {
   share: <><path d="M12 15V4M7.5 8 12 3.5 16.5 8" /><path d="M5 13v6.5A1.5 1.5 0 0 0 6.5 21h11a1.5 1.5 0 0 0 1.5-1.5V13" /></>,
   trash: <><path d="M4.5 6.5h15M9.5 6V4.5A1.5 1.5 0 0 1 11 3h2a1.5 1.5 0 0 1 1.5 1.5V6" /><path d="M6.5 6.5l1 13A1.5 1.5 0 0 0 9 21h6a1.5 1.5 0 0 0 1.5-1.5l1-13" /></>,
   pencil: <path d="M16.8 4.2a2.1 2.1 0 0 1 3 3L8 19l-4 1 1-4Z" />,
+  transcribe: <><path d="M6 3.5h8L19 8.5v12H6Z" /><path d="M13.5 3.5v5.5H19" /><path d="M9 13h6M9 16.5h6" /></>,
 };
 function Icon({ name, size = 22 }) {
   return (
@@ -571,6 +573,8 @@ export default function Home() {
         </>
       )}
 
+      {tab === "transcribe" && <Transcribe Player={Player} Icon={Icon} downloadBlob={downloadBlob} />}
+
       {tab === "library" && (
         <>
           <div className="card">
@@ -715,7 +719,7 @@ export default function Home() {
       )}
 
       <p className="footer-note">
-        AI Voice Studio · MIT License ·{" "}
+        AI Voice Studio · GPL-3.0 License ·{" "}
         <a className="footer-author" href="https://x.com/0xkillcoin" target="_blank" rel="noopener noreferrer">
           <svg viewBox="0 0 24 24" width="11" height="11" fill="currentColor" aria-hidden="true">
             <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231 5.451-6.231Zm-1.161 17.52h1.833L7.084 4.126H5.117l11.966 15.644Z" />
@@ -727,7 +731,8 @@ export default function Home() {
 
       <nav className="bottom-nav"><div className="inner">
         {[["create", "mic", "Create"], ["voices", "headphones", "Voices"],
-          ["library", "folder", "Library"], ["settings", "sliders", "Settings"]].map(([id, ico, label]) => (
+          ["transcribe", "transcribe", "Transcribe"], ["library", "folder", "Library"],
+          ["settings", "sliders", "Settings"]].map(([id, ico, label]) => (
           <button key={id} className={tab === id ? "on" : ""} onClick={() => setTab(id)}>
             <span className="ico"><Icon name={ico} size={23} /></span>{label}
           </button>
