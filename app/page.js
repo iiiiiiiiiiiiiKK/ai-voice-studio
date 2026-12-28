@@ -241,6 +241,9 @@ export default function Home() {
   const [voiceCat, setVoiceCat] = useState("全部");
   const [heroPlaying, setHeroPlaying] = useState(false);
   const heroAudioRef = useRef(null);
+  const heroTrackRef = useRef(null);
+  const heroScrollTimer = useRef(null);
+  const heroDragRef = useRef({ x: 0, moved: false });
   const [listening, setListening] = useState(false);
   const recRef = useRef(null);
   const fileRef = useRef(null);
@@ -258,11 +261,40 @@ export default function Home() {
   const VOICE_CATS = ["全部", "少女", "御姐", "撒娇", "日常", "治愈", "搞笑", "哄睡"];
   const shownVoices = voiceCat === "全部" ? allVoices
     : allVoices.filter((v) => (v.cats || []).includes(voiceCat));
+  const heroIndex = Math.max(0, BUILTIN_VOICES.findIndex((v) => v.slug === heroSlug));
+  const goHero = (i, smooth = true) => {
+    const n = BUILTIN_VOICES.length;
+    const idx = ((i % n) + n) % n;
+    const v = BUILTIN_VOICES[idx];
+    if (v.slug !== heroSlug) { setHeroSlug(v.slug); setHeroPlaying(false); }
+    const track = heroTrackRef.current;
+    if (track) track.scrollTo({ left: idx * track.clientWidth, behavior: smooth ? "smooth" : "auto" });
+  };
   const pickHero = (v) => {
     if (!v.slug) return;
-    setHeroSlug(v.slug);
+    goHero(BUILTIN_VOICES.findIndex((x) => x.slug === v.slug));
     window.scrollTo({ top: 0, behavior: "smooth" });
   };
+  const onHeroScroll = () => {
+    const track = heroTrackRef.current; if (!track || !track.clientWidth) return;
+    clearTimeout(heroScrollTimer.current);
+    heroScrollTimer.current = setTimeout(() => {
+      const idx = Math.min(BUILTIN_VOICES.length - 1,
+        Math.max(0, Math.round(track.scrollLeft / track.clientWidth)));
+      const v = BUILTIN_VOICES[idx];
+      if (v && v.slug !== heroSlug) { setHeroSlug(v.slug); setHeroPlaying(false); }
+    }, 110);
+  };
+  useEffect(() => {
+    if (tab !== "voices") return;
+    const raf = requestAnimationFrame(() => {
+      const track = heroTrackRef.current;
+      if (track) track.scrollTo({ left: heroIndex * track.clientWidth, behavior: "auto" });
+    });
+    return () => cancelAnimationFrame(raf);
+    // 只在切到音色页时定位轮播，滑动本身由 onHeroScroll 同步
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [tab]);
   const toggleHeroPlay = () => {
     const a = heroAudioRef.current; if (!a) return;
     heroPlaying ? a.pause() : a.play();
@@ -709,14 +741,44 @@ export default function Home() {
       {tab === "voices" && (
         <>
           <div className="hero-card">
-            <button type="button" className="hero-img-btn" aria-label={`试听${heroVoice.name}`}
-                    onClick={toggleHeroPlay}>
-              <img className="hero-img" src={`/voices/heroes/${heroVoice.slug}.jpg`} alt={heroVoice.name} />
-              <span className={`hero-play-badge ${heroPlaying ? "on" : ""}`}>
-                <Icon name={heroPlaying ? "pause" : "play"} size={22} />
-              </span>
+            <div className="hero-media">
+              <div className="hero-track" ref={heroTrackRef} onScroll={onHeroScroll}
+                   onPointerDown={(e) => { heroDragRef.current = { x: e.clientX, moved: false }; }}
+                   onPointerMove={(e) => {
+                     if (Math.abs(e.clientX - heroDragRef.current.x) > 8) heroDragRef.current.moved = true;
+                   }}
+                   onClickCapture={(e) => {
+                     if (heroDragRef.current.moved) { e.preventDefault(); e.stopPropagation(); }
+                     heroDragRef.current.moved = false;
+                   }}>
+                {BUILTIN_VOICES.map((v, i) => (
+                  <button key={v.slug} type="button" className="hero-slide"
+                          aria-label={`试听${v.name}（左右滑动可切换音色）`}
+                          onClick={toggleHeroPlay}>
+                    <img className="hero-img" src={`/voices/heroes/${v.slug}.jpg`} alt={v.name}
+                         loading={i === heroIndex ? "eager" : "lazy"} decoding="async" draggable="false" />
+                    <span className={`hero-play-badge ${heroPlaying && i === heroIndex ? "on" : ""}`}>
+                      <Icon name={heroPlaying && i === heroIndex ? "pause" : "play"} size={22} />
+                    </span>
+                  </button>
+                ))}
+              </div>
+              <span className="hero-count">{heroIndex + 1} / {BUILTIN_VOICES.length}</span>
               {heroPlaying && <span className="hero-playing-tag">试听中</span>}
-            </button>
+              <button type="button" className="hero-arrow left" aria-label="上一个音色"
+                      onClick={() => goHero(heroIndex - 1)}>
+                <span className="hero-arrow-flip"><Icon name="chevron" size={20} /></span>
+              </button>
+              <button type="button" className="hero-arrow right" aria-label="下一个音色"
+                      onClick={() => goHero(heroIndex + 1)}>
+                <Icon name="chevron" size={20} />
+              </button>
+              <span className="hero-dots" aria-hidden="true">
+                {BUILTIN_VOICES.map((v, i) => (
+                  <i key={v.slug} className={i === heroIndex ? "on" : ""} />
+                ))}
+              </span>
+            </div>
             <div className="hero-body">
               <div className="hero-name">{heroVoice.name}</div>
               <p className="hero-intro">{heroVoice.intro}</p>
@@ -725,9 +787,11 @@ export default function Home() {
                   <button key={c} type="button" className="hero-tag"
                           onClick={() => setVoiceCat(c)}>{c}</button>
                 ))}
-                {heroVoice.tags.split(" · ").map((t) => (
-                  <span key={t} className="hero-tag soft">{t}</span>
-                ))}
+                {heroVoice.tags.split(" · ")
+                  .filter((t) => !(heroVoice.cats || []).includes(t))
+                  .map((t) => (
+                    <span key={t} className="hero-tag soft">{t}</span>
+                  ))}
               </div>
               <div className="hero-stats">
                 {[["heart", "甜度", heroVoice.stats[0]], ["wave", "适配度", heroVoice.stats[1]],
