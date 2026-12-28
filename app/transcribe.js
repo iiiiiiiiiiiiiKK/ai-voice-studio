@@ -294,7 +294,15 @@ export default function Transcribe({ Player, Icon, downloadBlob }) {
   }
 
   const fullText = segments.map((s) => s.text).join("\n");
-  const baseName = (fileInfo?.name || "transcript").replace(/\.[^.]+$/, "");
+  const baseName = (fileInfo?.name || "transcript").replace(/\.[^.]+$/, "")
+    .replace(/[\\/:*?"<>|]/g, "-").trim() || "transcript";
+  const MIME_EXT = { "audio/mpeg": "mp3", "audio/wav": "wav", "audio/x-wav": "wav",
+    "audio/mp4": "m4a", "audio/aac": "aac", "audio/flac": "flac", "audio/ogg": "ogg",
+    "audio/webm": "webm", "video/mp4": "mp4", "video/quicktime": "mov", "video/webm": "webm" };
+  const srcExt = ((fileInfo?.name || "").match(/\.([a-z0-9]+)$/i)?.[1]
+    || MIME_EXT[(blob?.type || "").split(";")[0]] || "audio").toLowerCase();
+  const today = new Date();
+  const dateStr = `${today.getFullYear()}${String(today.getMonth() + 1).padStart(2, "0")}${String(today.getDate()).padStart(2, "0")}`;
 
   return (
     <>
@@ -367,7 +375,7 @@ export default function Transcribe({ Player, Icon, downloadBlob }) {
               </div>
             ))}
           </div>
-          <div className="row" style={{ marginTop: 14 }}>
+          <div className="tr-result-actions">
             <button className="btn-primary tr-copy" onClick={async () => {
               try { await navigator.clipboard.writeText(fullText); }
               catch {
@@ -383,11 +391,15 @@ export default function Transcribe({ Player, Icon, downloadBlob }) {
               downloadBlob(new Blob([segments.map((s, i) =>
                 `${i + 1}\n${fmtSrt(s.start)} --> ${fmtSrt(s.end)}\n${s.text}\n`).join("\n")],
                 { type: "text/plain;charset=utf-8" }), baseName + ".srt")}>
-              <Icon name="download" size={17} /> 导出字幕 SRT
+              字幕 SRT
             </button>
             <button className="btn-secondary tr-export" onClick={() =>
               downloadBlob(new Blob([fullText], { type: "text/plain;charset=utf-8" }), baseName + ".txt")}>
-              <Icon name="download" size={17} /> 导出 TXT
+              导出 TXT
+            </button>
+            <button className="btn-secondary tr-export" disabled={!blob} onClick={() =>
+              blob && downloadBlob(blob, `${baseName}-转写${dateStr}.${srcExt}`)}>
+              导出音频
             </button>
           </div>
         </div>

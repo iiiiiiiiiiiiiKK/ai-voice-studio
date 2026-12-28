@@ -765,14 +765,6 @@ export default function Home() {
               </div>
               <span className="hero-count">{heroIndex + 1} / {BUILTIN_VOICES.length}</span>
               {heroPlaying && <span className="hero-playing-tag">试听中</span>}
-              <button type="button" className="hero-arrow left" aria-label="上一个音色"
-                      onClick={() => goHero(heroIndex - 1)}>
-                <span className="hero-arrow-flip"><Icon name="chevron" size={20} /></span>
-              </button>
-              <button type="button" className="hero-arrow right" aria-label="下一个音色"
-                      onClick={() => goHero(heroIndex + 1)}>
-                <Icon name="chevron" size={20} />
-              </button>
               <span className="hero-dots" aria-hidden="true">
                 {BUILTIN_VOICES.map((v, i) => (
                   <i key={v.slug} className={i === heroIndex ? "on" : ""} />
