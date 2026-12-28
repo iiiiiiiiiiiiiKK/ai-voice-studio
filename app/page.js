@@ -99,6 +99,13 @@ const ICON_PATHS = {
   trash: <><path d="M4.5 6.5h15M9.5 6V4.5A1.5 1.5 0 0 1 11 3h2a1.5 1.5 0 0 1 1.5 1.5V6" /><path d="M6.5 6.5l1 13A1.5 1.5 0 0 0 9 21h6a1.5 1.5 0 0 0 1.5-1.5l1-13" /></>,
   pencil: <path d="M16.8 4.2a2.1 2.1 0 0 1 3 3L8 19l-4 1 1-4Z" />,
   transcribe: <><path d="M6 3.5h8L19 8.5v12H6Z" /><path d="M13.5 3.5v5.5H19" /><path d="M9 13h6M9 16.5h6" /></>,
+  sparkle: <path d="M12 3l1.7 5.3L19 10l-5.3 1.7L12 17l-1.7-5.3L5 10l5.3-1.7L12 3ZM19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8L19 15Z" />,
+  paste: <><rect x="6" y="4.5" width="12" height="16.5" rx="2" /><path d="M9.5 4.5V3h5v1.5M9.5 11h5M9.5 15h5" /></>,
+  wave: <path d="M4 10v4M8 7v10M12 4v16M16 7v10M20 10v4" />,
+  chevron: <path d="M9 5l7 7-7 7" />,
+  more: <><circle cx="5" cy="12" r="1.6" fill="currentColor" stroke="none" /><circle cx="12" cy="12" r="1.6" fill="currentColor" stroke="none" /><circle cx="19" cy="12" r="1.6" fill="currentColor" stroke="none" /></>,
+  undo: <><path d="M8.5 6 4.5 10l4 4" /><path d="M4.5 10H15a5 5 0 0 1 0 10h-3" /></>,
+  copy: <><rect x="9" y="9" width="11" height="11" rx="2" /><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" /></>,
 };
 function Icon({ name, size = 22 }) {
   return (
@@ -109,20 +116,21 @@ function Icon({ name, size = 22 }) {
 }
 
 /* ---------- 播放器 ---------- */
-function Player({ blob, url, title, onExport, onShare }) {
+function Player({ blob, url, title, onExport, onShare, accent, onCopyText }) {
   const audioRef = useRef(null);
   const [playing, setPlaying] = useState(false);
   const [prog, setProg] = useState(0);
   const [dur, setDur] = useState(0);
   const [peaks, setPeaks] = useState([]);
   const [src, setSrc] = useState(url || "");
+  const [showMore, setShowMore] = useState(false);
   useEffect(() => {
     if (blob) { const u = URL.createObjectURL(blob); setSrc(u); peaksOf(blob).then(setPeaks);
       return () => URL.revokeObjectURL(u); }
   }, [blob]);
   const fmt = (s) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, "0")}`;
   return (
-    <div>
+    <div className={accent ? "player-accent" : ""}>
       <div className="row" style={{ gap: 12 }}>
         <button className="play-btn" aria-label="播放/暂停" onClick={() => {
           const a = audioRef.current; if (!a) return;
@@ -145,12 +153,26 @@ function Player({ blob, url, title, onExport, onShare }) {
         onEnded={() => { setPlaying(false); setProg(0); }}
         onLoadedMetadata={(e) => setDur(e.target.duration || 0)}
         onTimeUpdate={(e) => setProg(e.target.currentTime)} />
-      {(onExport || onShare) && (
+      {(onExport || onShare) && (accent ? (
+        <>
+          <div className="player-actions">
+            {onExport && <button className="player-act" onClick={onExport}><Icon name="download" size={19} />下载</button>}
+            {onShare && <button className="player-act" onClick={onShare}><Icon name="share" size={19} />分享</button>}
+            <button className="player-act" aria-expanded={showMore} onClick={() => setShowMore(!showMore)}><Icon name="more" size={19} />更多</button>
+          </div>
+          {showMore && (
+            <div className="row" style={{ marginTop: 8 }}>
+              {onCopyText && <button className="btn-secondary" onClick={onCopyText}><Icon name="copy" size={16} /> 复制文本</button>}
+              <button className="btn-secondary" onClick={() => { const a = audioRef.current; if (a) { a.currentTime = 0; a.play(); } }}>从头播放</button>
+            </div>
+          )}
+        </>
+      ) : (
         <div className="row" style={{ marginTop: 10 }}>
           {onExport && <button className="btn-secondary" onClick={onExport}><Icon name="download" size={17} /> 导出</button>}
           {onShare && <button className="btn-secondary" onClick={onShare}><Icon name="share" size={17} /> 系统分享</button>}
         </div>
-      )}
+      ))}
     </div>
   );
 }
@@ -169,6 +191,7 @@ const MINIMAX_EMOTIONS = [["auto", "自动"], ["happy", "开心"], ["sad", "悲�
   ["fluent", "流畅"], ["whisper", "耳语"]];
 
 
+const AVATAR_BG = ["#ffe0cc", "#d7f0df", "#d7e9f7", "#fdeec9", "#dff3ee", "#e8e4d8", "#ffd9c7", "#d9ecd2"];
 const THEMES = [["light", "浅色极简"], ["dark", "深色专业"], ["warm", "暖灰编辑"],
   ["teal", "深海青"], ["gold", "黑金"], ["forest", "森林绿"]];
 const THEME_ICONS = {
@@ -211,6 +234,9 @@ export default function Home() {
   const [mmEmotion, setMmEmotion] = useState("auto");
   const [customCfg, setCustomCfg] = useState({ baseUrl: "", apiKey: "", model: "", voice: "" });
   const [customInput, setCustomInput] = useState({ baseUrl: "", apiKey: "", model: "", voice: "" });
+  const [undoText, setUndoText] = useState(null);
+  const [listening, setListening] = useState(false);
+  const recRef = useRef(null);
   const fileRef = useRef(null);
   const backupRef = useRef(null);
 
@@ -258,6 +284,72 @@ export default function Home() {
     setCopiedRef(id);
     setTimeout(() => setCopiedRef((c) => (c === id ? "" : c)), 1600);
   };
+
+
+  /* 本地规则润色：不调用任何大模型，只做标点/空格/停顿整理 */
+  function polishLocal(raw) {
+    let t = raw.replace(/\u3000/g, " ").replace(/\r\n?/g, "\n");
+    t = t.split("\n").map((l) => l.trim().replace(/[ \t]+/g, " ")).join("\n");
+    t = t.replace(/\n{3,}/g, "\n\n");
+    const CJK = "[\u3400-\u9fff]";
+    t = t.replace(new RegExp(`(${CJK})\\s*,\\s*`, "g"), "$1，")
+         .replace(new RegExp(`(${CJK})\\s*\\.\\s*`, "g"), "$1。")
+         .replace(new RegExp(`(${CJK})\\s*;\\s*`, "g"), "$1；")
+         .replace(new RegExp(`(${CJK})\\s*:\\s*`, "g"), "$1：")
+         .replace(new RegExp(`(${CJK})\\s*\\?\\s*`, "g"), "$1？")
+         .replace(new RegExp(`(${CJK})\\s*!\\s*`, "g"), "$1！");
+    t = t.replace(/\s+([，。；：？！、])/g, "$1").replace(/([，。；：？！、])\s+/g, "$1");
+    t = t.replace(/([，。；：？！])\1+/g, "$1").replace(/([？！])。/g, "$1");
+    t = t.replace(new RegExp(`(${CJK}) +(${CJK})`, "g"), "$1$2");
+    /* 口语停顿：句首连接词后、长句中转折词前补逗号 */
+    t = t.replace(/(^|[。！？\n])(然后|但是|不过|所以|其实|就是说)(?=[^，。！？；：、\n]{4,})/g, "$1$2，");
+    t = t.replace(/([^，。！？；：、\n]{8,}?)(但是|不过|所以|因为|如果|然后)(?=[^，。！？；：、\n]{4,})/g, "$1，$2");
+    t = t.trim();
+    if (t && !/[。！？….]$/.test(t)) t += /[\u3400-\u9fff]$/.test(t) ? "。" : ".";
+    return t;
+  }
+  function doPolish() {
+    setErr(""); setOkMsg("");
+    if (!text.trim()) { setErr("先输入文本，再点 AI 润色。"); return; }
+    const out = polishLocal(text);
+    if (out === text) { setOkMsg("文本已经很整齐了，本地润色没有改动。"); return; }
+    setUndoText(text); setText(out);
+    setOkMsg("已本地润色（规则整理标点与停顿，未调用大模型），不满意可点「撤销」。");
+  }
+  async function doPaste() {
+    setErr(""); setOkMsg("");
+    try {
+      const clip = await navigator.clipboard.readText();
+      if (!clip) { setErr("剪贴板是空的，先复制一段文字再点粘贴。"); return; }
+      setUndoText(text);
+      setText(text.trim() ? text.replace(/\s+$/, "") + "\n" + clip : clip);
+      setOkMsg("已粘贴剪贴板内容，可点「撤销」恢复。");
+    } catch { setErr("浏览器不让读剪贴板，请长按文本框手动粘贴。"); }
+  }
+  function doClear() {
+    if (!text) return;
+    setUndoText(text); setText(""); setOkMsg("已清空，可点「撤销」恢复。");
+  }
+  function doVoiceInput() {
+    setErr(""); setOkMsg("");
+    if (listening) { recRef.current?.stop(); return; }
+    const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (!SR) { setErr("这个浏览器不支持语音输入，换 Safari 或 Chrome 再试，或直接打字。"); return; }
+    const rec = new SR();
+    rec.lang = "zh-CN"; rec.interimResults = false; rec.continuous = false;
+    rec.onresult = (e) => {
+      const said = Array.from(e.results).map((r) => r[0].transcript).join("");
+      if (said) setText((prev) => (prev.trim() ? prev.replace(/\s+$/, "") + said : said));
+    };
+    rec.onerror = (e) => {
+      setListening(false);
+      if (e.error !== "aborted") setErr("语音输入没成功（" + e.error + "），检查麦克风权限后再试。");
+    };
+    rec.onend = () => setListening(false);
+    recRef.current = rec;
+    try { rec.start(); setListening(true); setOkMsg("正在听你说话，说完自动填入文本框。"); }
+    catch { setErr("语音输入启动失败，稍后再试。"); }
+  }
 
   const switchProvider = (id) => { setProvider(id); localStorage.setItem("avs-provider", id); };
   const saveCustomCfg = (cfg) => {
@@ -413,25 +505,67 @@ export default function Home() {
 
       {tab === "create" && (
         <>
-          <div className="card">
-            <p className="label">服务商</p>
-            <div className="seg">
+          <div className="card create-card">
+            <div className="seg seg-provider">
               {PROVIDERS.map(([id, label]) => (
                 <button key={id} className={provider === id ? "on" : ""}
                         onClick={() => switchProvider(id)}>{label}</button>
               ))}
             </div>
-            {provider === "fish" && (<>
-              <p className="label" style={{ marginTop: 14 }}>音色（Fish Audio 内置 21 个）</p>
-              <div className="chips">
-                {allVoices.map((v) => (
-                  <button key={v.referenceId} className={`chip ${v.referenceId === voiceId ? "on" : ""}`}
-                          onClick={() => setVoiceId(v.referenceId)}>{v.name}</button>
+
+            <div className="section-head">
+              <span className="section-title"><span className="spark">✦</span> 文本内容</span>
+              <span className="head-actions">
+                {undoText !== null && (
+                  <button className="mini-btn" onClick={() => { setText(undoText); setUndoText(null); setOkMsg("已撤销，恢复到之前的内容。"); }}>
+                    <Icon name="undo" size={15} /> 撤销
+                  </button>
+                )}
+                <button className="polish-btn" onClick={doPolish} title="本地规则润色：整理标点、空格与停顿，不调用大模型">
+                  <Icon name="sparkle" size={16} /> AI 润色
+                </button>
+              </span>
+            </div>
+            <div className="text-box">
+              <textarea value={text}
+                onChange={(e) => { setText(e.target.value); setUndoText(null); }}
+                placeholder="输入要生成的文本，例如：你好呀，今天也要开心哦。" />
+              <div className="text-toolbar">
+                <span className="char-count">{text.length} 字</span>
+                <span className="toolbar-icons">
+                  <button className="tool-btn" title="粘贴剪贴板" aria-label="粘贴剪贴板" onClick={doPaste}><Icon name="paste" size={20} /></button>
+                  <button className="tool-btn" title="清空文本" aria-label="清空文本" onClick={doClear}><Icon name="trash" size={20} /></button>
+                  <button className={"tool-btn" + (listening ? " listening" : "")}
+                          title={listening ? "停止语音输入" : "语音输入"} aria-label="语音输入" onClick={doVoiceInput}>
+                    <Icon name="mic" size={20} />
+                  </button>
+                </span>
+              </div>
+            </div>
+            <p className="small polish-hint">AI 润色为本地规则处理（标点、空格、停顿），不调用大模型、不上传文本。</p>
+
+            <div className="section-head">
+              <span className="section-title">选择音色</span>
+              <button className="manage-btn" onClick={() => setTab("voices")}>管理 <Icon name="chevron" size={15} /></button>
+            </div>
+            {provider === "fish" && (
+              <div className="voice-scroll">
+                {allVoices.map((v, i) => (
+                  <button key={v.referenceId}
+                          className={"voice-pick" + (v.referenceId === voiceId ? " on" : "")}
+                          onClick={() => setVoiceId(v.referenceId)}>
+                    <span className="pick-avatar" style={{ background: AVATAR_BG[i % AVATAR_BG.length] }}>{v.name.slice(0, 1)}</span>
+                    <span className="pick-name">{v.name}</span>
+                    <span className="pick-wave" aria-hidden="true">
+                      {[7, 13, 18, 10, 15].map((h, j) => (
+                        <i key={j} style={{ height: ((h + i * 3 + j * 2) % 14) + 6 }} />
+                      ))}
+                    </span>
+                  </button>
                 ))}
               </div>
-            </>)}
+            )}
             {provider === "minimax" && (<>
-              <p className="label" style={{ marginTop: 14 }}>音色（MiniMax Voice ID）</p>
               <select value={mmVoice} onChange={(e) => setMmVoice(e.target.value)}>
                 {MINIMAX_VOICES.map(([id, label]) => <option key={id} value={id}>{label}</option>)}
               </select>
@@ -439,74 +573,19 @@ export default function Home() {
               <input type="text" placeholder="或手填自己的 Voice ID（克隆音色等，填了优先）"
                      value={mmVoiceCustom} onChange={(e) => setMmVoiceCustom(e.target.value)} />
             </>)}
-            {provider === "custom" && (<>
-              <p className="label" style={{ marginTop: 14 }}>自定义接口（OpenAI 兼容）</p>
-              <p className="small" style={{ lineHeight: 1.6 }}>
+            {provider === "custom" && (
+              <p className="small" style={{ lineHeight: 1.6, margin: 0 }}>
                 {customCfg.baseUrl
                   ? <>当前：{customCfg.baseUrl} · Model {customCfg.model || "未填"} · Voice {customCfg.voice || "未填"}</>
                   : "还没配置。点下方「设置」填 Base URL、API Key、Model 和 Voice。"}
               </p>
-            </>)}
-            <p className="label" style={{ marginTop: 12 }}>文本</p>
-            <textarea value={text} onChange={(e) => setText(e.target.value)}
-              placeholder="输入要生成的文本，例如：你好呀，今天也要开心哦。" />
-            <div className="meta"><span>{text.length} 字</span><span>当前：{provider === "fish" ? currentVoice.name
-                : provider === "minimax" ? (mmVoiceCustom.trim() || mmVoice)
-                : (customCfg.voice || "自定义未配置")}</span></div>
-          </div>
-          <div className="card">
-            {provider === "fish" && (<>
-              <p className="label">模型</p>
-              <select value={model} onChange={(e) => setModel(e.target.value)}>
-                {MODELS.map((m) => <option key={m.id} value={m.id}>{m.label}</option>)}
-              </select>
-            </>)}
-            {provider === "minimax" && (<>
-              <p className="label">模型</p>
-              <select value={mmModel} onChange={(e) => setMmModel(e.target.value)}>
-                {MINIMAX_MODELS.map((m) => <option key={m} value={m}>{m}</option>)}
-              </select>
-              <div className="row row-stack" style={{ marginTop: 14 }}>
-                <div>
-                  <p className="label">情绪</p>
-                  <select value={mmEmotion} onChange={(e) => setMmEmotion(e.target.value)}>
-                    {MINIMAX_EMOTIONS.map(([id, label]) => <option key={id} value={id}>{label}</option>)}
-                  </select>
-                </div>
-                <div>
-                  <p className="label">音调 {mmPitch > 0 ? `+${mmPitch}` : mmPitch}</p>
-                  <input type="range" min="-12" max="12" step="1" value={mmPitch}
-                         onChange={(e) => setMmPitch(Number(e.target.value))} />
-                </div>
-              </div>
-              <p className="label" style={{ marginTop: 12 }}>音量 {mmVol.toFixed(1)}</p>
-              <input type="range" min="0.1" max="10" step="0.1" value={mmVol}
-                     onChange={(e) => setMmVol(Number(e.target.value))} />
-            </>)}
-            {provider === "custom" && (
-              <p className="small" style={{ lineHeight: 1.6 }}>
-                模型与音色在「设置」的自定义接口里配置，这里只调语速和格式。
-              </p>
             )}
-            <div className="row row-stack" style={{ marginTop: 14 }}>
-              <div>
-                <p className="label">语速 {speed.toFixed(2)}×</p>
-                <input type="range" min="0.5" max="2" step="0.05" value={speed}
-                       onChange={(e) => setSpeed(Number(e.target.value))} />
-              </div>
-              <div>
-                <p className="label">格式</p>
-                <div className="seg">
-                  {["mp3", "wav"].map((f) => (
-                    <button key={f} className={format === f ? "on" : ""}
-                            onClick={() => setFormat(f)}>{f.toUpperCase()}</button>
-                  ))}
-                </div>
-              </div>
-            </div>
-            <div style={{ height: 14 }} />
-            <button className="btn-primary" disabled={busy} onClick={generate}>
-              {busy ? "生成中…" : providerKeyReady ? <><Icon name="mic" size={18} /> 生成语音</>
+            <div className="meta"><span>当前：{provider === "fish" ? currentVoice.name
+                : provider === "minimax" ? (mmVoiceCustom.trim() || mmVoice)
+                : (customCfg.voice || "自定义未配置")}</span><span>{format.toUpperCase()} · {speed.toFixed(2)}×</span></div>
+
+            <button className="btn-generate" disabled={busy} onClick={generate}>
+              {busy ? "生成中…" : providerKeyReady ? <><Icon name="wave" size={21} /> 生成语音</>
                 : provider === "minimax" ? "先填 MiniMax Key 再生成"
                 : provider === "custom" ? "先配置自定义接口再生成" : "先填 Fish Key 再生成"}
             </button>
@@ -523,6 +602,63 @@ export default function Home() {
                 然后填到「设置」，并选对区域。
               </p>
             )}
+
+            <details className="params">
+              <summary>参数设置<span className="params-sub">
+                {provider === "fish" ? model : provider === "minimax" ? mmModel : "自定义"} · 语速 {speed.toFixed(2)}× · {format.toUpperCase()}
+              </span></summary>
+              <div className="params-body">
+                {provider === "fish" && (<>
+                  <p className="label">模型</p>
+                  <select value={model} onChange={(e) => setModel(e.target.value)}>
+                    {MODELS.map((m) => <option key={m.id} value={m.id}>{m.label}</option>)}
+                  </select>
+                </>)}
+                {provider === "minimax" && (<>
+                  <p className="label">模型</p>
+                  <select value={mmModel} onChange={(e) => setMmModel(e.target.value)}>
+                    {MINIMAX_MODELS.map((m) => <option key={m} value={m}>{m}</option>)}
+                  </select>
+                  <div className="row row-stack" style={{ marginTop: 14 }}>
+                    <div>
+                      <p className="label">情绪</p>
+                      <select value={mmEmotion} onChange={(e) => setMmEmotion(e.target.value)}>
+                        {MINIMAX_EMOTIONS.map(([id, label]) => <option key={id} value={id}>{label}</option>)}
+                      </select>
+                    </div>
+                    <div>
+                      <p className="label">音调 {mmPitch > 0 ? `+${mmPitch}` : mmPitch}</p>
+                      <input type="range" min="-12" max="12" step="1" value={mmPitch}
+                             onChange={(e) => setMmPitch(Number(e.target.value))} />
+                    </div>
+                  </div>
+                  <p className="label" style={{ marginTop: 12 }}>音量 {mmVol.toFixed(1)}</p>
+                  <input type="range" min="0.1" max="10" step="0.1" value={mmVol}
+                         onChange={(e) => setMmVol(Number(e.target.value))} />
+                </>)}
+                {provider === "custom" && (
+                  <p className="small" style={{ lineHeight: 1.6 }}>
+                    模型与音色在「设置」的自定义接口里配置，这里可调语速和格式。
+                  </p>
+                )}
+                <div className="row row-stack" style={{ marginTop: 14 }}>
+                  <div>
+                    <p className="label">语速 {speed.toFixed(2)}×</p>
+                    <input type="range" min="0.5" max="2" step="0.05" value={speed}
+                           onChange={(e) => setSpeed(Number(e.target.value))} />
+                  </div>
+                  <div>
+                    <p className="label">格式</p>
+                    <div className="seg">
+                      {["mp3", "wav"].map((f) => (
+                        <button key={f} className={format === f ? "on" : ""}
+                                onClick={() => setFormat(f)}>{f.toUpperCase()}</button>
+                      ))}
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </details>
           </div>
           {versions.length > 0 && (
             <div className="card">
@@ -532,9 +668,13 @@ export default function Home() {
                   <div className="small" style={{ marginBottom: 8 }}>
                     V{versions.length - i} · {v.voiceName} · {v.model} · {v.text.slice(0, 24)}
                   </div>
-                  <Player blob={v.blob}
+                  <Player blob={v.blob} accent
                     onExport={() => downloadBlob(v.blob, v.name)}
-                    onShare={() => shareBlob(v.blob, v.name)} />
+                    onShare={() => shareBlob(v.blob, v.name)}
+                    onCopyText={async () => {
+                      try { await navigator.clipboard.writeText(v.text); setOkMsg("文本已复制"); }
+                      catch { setErr("复制失败，请长按文本手动复制。"); }
+                    }} />
                 </div>
               ))}
             </div>
@@ -755,7 +895,8 @@ export default function Home() {
           </svg>
           @oAdam新新
         </a><br />
-        内置音色为 Fish Audio unlist 模型；注意付费模型均会消耗额度。
+        内置音色为 Fish Audio unlist 模型；注意付费模型均会消耗额度。<br />
+        转写引擎 TinyASR（GPL-3.0-or-later） 模型：<a href="https://huggingface.co/TelegramMessenger/TinyASR" target="_blank" rel="noreferrer">HuggingFace</a>
       </p>
 
       <nav className="bottom-nav"><div className="inner">
