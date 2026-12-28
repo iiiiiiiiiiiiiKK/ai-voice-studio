@@ -372,9 +372,7 @@ export default function Transcribe({ Player, Icon, downloadBlob }) {
       )}
 
       <p className="small tr-credit">
-        转写引擎 TinyASR（Telegram 开源，GPL-3.0-or-later），模型约 38MB 首次下载后缓存在本机，
-        之后断网也能识别。源码：<a href="https://github.com/dkaraush/tinyasr" target="_blank" rel="noreferrer">github.com/dkaraush/tinyasr</a>
-        {" · "}模型：<a href="https://huggingface.co/TelegramMessenger/TinyASR" target="_blank" rel="noreferrer">HuggingFace</a>
+        TinyASR（GPL-3.0-or-later） 模型：<a href="https://huggingface.co/TelegramMessenger/TinyASR" target="_blank" rel="noreferrer">HuggingFace</a>
       </p>
     </>
   );
