@@ -755,7 +755,8 @@ export default function Home() {
                   <button key={v.slug} type="button" className="hero-slide"
                           aria-label={`试听${v.name}（左右滑动可切换音色）`}
                           onClick={toggleHeroPlay}>
-                    <img className="hero-img" src={`/voices/heroes/${v.slug}.jpg`} alt={v.name}
+                    <img className="hero-img" src={`/voices/heroes/${v.slug}-v2.jpg`} alt={v.name}
+                         width="1280" height="720" style={{ objectPosition: v.focal || "center" }}
                          loading={i === heroIndex ? "eager" : "lazy"} decoding="async" draggable="false" />
                     <span className={`hero-play-badge ${heroPlaying && i === heroIndex ? "on" : ""}`}>
                       <Icon name={heroPlaying && i === heroIndex ? "pause" : "play"} size={22} />
