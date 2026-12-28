@@ -186,6 +186,12 @@ function groupSegments(words) {
   return segs.filter((s) => s.text.trim());
 }
 
+const DEMOS = [
+  { slug: "batch3-2", name: "奶茶少女音", dur: "0:21" },
+  { slug: "yujie", name: "御姐音", dur: "0:05" },
+  { slug: "batch3-1", name: "凶巴巴关心音", dur: "0:21" },
+];
+
 const fmtTime = (s) => `${String(Math.floor(s / 60)).padStart(2, "0")}:${String(Math.floor(s % 60)).padStart(2, "0")}`;
 const fmtSrt = (s) => {
   const ms = Math.round((s % 1) * 1000);
@@ -205,6 +211,9 @@ export default function Transcribe({ Player, Icon, downloadBlob }) {
   const [recording, setRecording] = useState(false);
   const [recSec, setRecSec] = useState(0);
   const fileRef = useRef(null);
+  const topRef = useRef(null);
+  const demoAudioRef = useRef(null);
+  const [demoPlaying, setDemoPlaying] = useState("");
   const recRef = useRef(null);
   const busy = ["download", "load", "decode", "recognize"].includes(phase);
 
@@ -271,12 +280,25 @@ export default function Transcribe({ Player, Icon, downloadBlob }) {
     }
   }
 
+  async function runDemo(d) {
+    if (busy) return;
+    try { demoAudioRef.current?.pause(); } catch {}
+    setDemoPlaying("");
+    topRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+    try {
+      const r = await fetch(`/voices/${d.slug}.mp3`);
+      if (!r.ok) throw new Error("演示音频加载失败，请检查网络后重试。");
+      const b = await r.blob();
+      transcribe(new Blob([b], { type: "audio/mpeg" }), `演示 · ${d.name}.mp3`);
+    } catch (e) { setPhase("error"); setError(e.message || "演示音频加载失败"); }
+  }
+
   const fullText = segments.map((s) => s.text).join("\n");
   const baseName = (fileInfo?.name || "transcript").replace(/\.[^.]+$/, "");
 
   return (
     <>
-      <div className="tr-head">
+      <div ref={topRef} className="tr-head">
         <h2 className="tr-title">语音转文字</h2>
         <span className="tr-badge">本地识别 · 不上传 · 免费</span>
       </div>
@@ -370,6 +392,42 @@ export default function Transcribe({ Player, Icon, downloadBlob }) {
           </div>
         </div>
       )}
+
+
+      <div className="card demo-card">
+        <p className="label demo-title">演示素材 · 点一下看效果</p>
+        <div className="demo-steps">
+          <span><b>1</b>选音频或录音</span>
+          <span><b>2</b>本地识别不上传</span>
+          <span><b>3</b>复制全文或导出字幕</span>
+        </div>
+        {DEMOS.map((d) => (
+          <div className="demo-item" key={d.slug}>
+            <img className="avatar avatar-img" src={`/voices/avatars/${d.slug}.jpg`} alt={d.name} loading="lazy" />
+            <div className="grow">
+              <div className="voice-name">{d.name}</div>
+              <div className="small">内置演示音频 · {d.dur}</div>
+            </div>
+            <button className="play-btn demo-play" aria-label={`播放${d.name}演示`}
+                    onClick={() => {
+                      const a = demoAudioRef.current; if (!a) return;
+                      if (demoPlaying === d.slug) { a.pause(); return; }
+                      a.src = `/voices/${d.slug}.mp3`; a.play();
+                      setDemoPlaying(d.slug);
+                    }}>
+              <Icon name={demoPlaying === d.slug ? "pause" : "play"} size={18} />
+            </button>
+            <button className="btn-secondary demo-run" disabled={busy} onClick={() => runDemo(d)}>
+              一键转写演示
+            </button>
+          </div>
+        ))}
+        <audio ref={demoAudioRef} preload="none"
+               onPause={() => setDemoPlaying("")} onEnded={() => setDemoPlaying("")} />
+        <p className="small" style={{ margin: "10px 2px 0", lineHeight: 1.6 }}>
+          点「一键转写演示」会把这条音频送进上面的真实识别流程，首次需下载约 38MB 模型，之后离线可用。
+        </p>
+      </div>
 
     </>
   );

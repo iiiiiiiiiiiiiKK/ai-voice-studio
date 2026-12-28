@@ -106,6 +106,8 @@ const ICON_PATHS = {
   more: <><circle cx="5" cy="12" r="1.6" fill="currentColor" stroke="none" /><circle cx="12" cy="12" r="1.6" fill="currentColor" stroke="none" /><circle cx="19" cy="12" r="1.6" fill="currentColor" stroke="none" /></>,
   undo: <><path d="M8.5 6 4.5 10l4 4" /><path d="M4.5 10H15a5 5 0 0 1 0 10h-3" /></>,
   copy: <><rect x="9" y="9" width="11" height="11" rx="2" /><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" /></>,
+  heart: <path d="M12 20.5S3.5 15.5 3.5 9.3A4.6 4.6 0 0 1 12 6a4.6 4.6 0 0 1 8.5 3.3c0 6.2-8.5 11.2-8.5 11.2Z" fill="currentColor" stroke="none" />,
+  star: <path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8L3.5 9.7l5.9-.9Z" fill="currentColor" stroke="none" />,
 };
 function Icon({ name, size = 22 }) {
   return (
@@ -235,6 +237,10 @@ export default function Home() {
   const [customCfg, setCustomCfg] = useState({ baseUrl: "", apiKey: "", model: "", voice: "" });
   const [customInput, setCustomInput] = useState({ baseUrl: "", apiKey: "", model: "", voice: "" });
   const [undoText, setUndoText] = useState(null);
+  const [heroSlug, setHeroSlug] = useState("batch3-2");
+  const [voiceCat, setVoiceCat] = useState("全部");
+  const [heroPlaying, setHeroPlaying] = useState(false);
+  const heroAudioRef = useRef(null);
   const [listening, setListening] = useState(false);
   const recRef = useRef(null);
   const fileRef = useRef(null);
@@ -248,6 +254,19 @@ export default function Home() {
 
   const allVoices = [...BUILTIN_VOICES, ...customVoices];
   const currentVoice = allVoices.find((v) => v.referenceId === voiceId) || BUILTIN_VOICES[0];
+  const heroVoice = BUILTIN_VOICES.find((v) => v.slug === heroSlug) || BUILTIN_VOICES[0];
+  const VOICE_CATS = ["全部", "少女", "御姐", "撒娇", "日常", "治愈", "搞笑", "哄睡"];
+  const shownVoices = voiceCat === "全部" ? allVoices
+    : allVoices.filter((v) => (v.cats || []).includes(voiceCat));
+  const pickHero = (v) => {
+    if (!v.slug) return;
+    setHeroSlug(v.slug);
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  };
+  const toggleHeroPlay = () => {
+    const a = heroAudioRef.current; if (!a) return;
+    heroPlaying ? a.pause() : a.play();
+  };
 
   useEffect(() => {
     const t = THEMES.some(([id]) => id === localStorage.getItem("avs-theme")) ? localStorage.getItem("avs-theme") : "light";
@@ -689,9 +708,64 @@ export default function Home() {
 
       {tab === "voices" && (
         <>
+          <div className="hero-card">
+            <button type="button" className="hero-img-btn" aria-label={`试听${heroVoice.name}`}
+                    onClick={toggleHeroPlay}>
+              <img className="hero-img" src={`/voices/heroes/${heroVoice.slug}.jpg`} alt={heroVoice.name} />
+              <span className={`hero-play-badge ${heroPlaying ? "on" : ""}`}>
+                <Icon name={heroPlaying ? "pause" : "play"} size={22} />
+              </span>
+              {heroPlaying && <span className="hero-playing-tag">试听中</span>}
+            </button>
+            <div className="hero-body">
+              <div className="hero-name">{heroVoice.name}</div>
+              <p className="hero-intro">{heroVoice.intro}</p>
+              <div className="hero-tags">
+                {(heroVoice.cats || []).map((c) => (
+                  <button key={c} type="button" className="hero-tag"
+                          onClick={() => setVoiceCat(c)}>{c}</button>
+                ))}
+                {heroVoice.tags.split(" · ").map((t) => (
+                  <span key={t} className="hero-tag soft">{t}</span>
+                ))}
+              </div>
+              <div className="hero-stats">
+                {[["heart", "甜度", heroVoice.stats[0]], ["wave", "适配度", heroVoice.stats[1]],
+                  ["star", "治愈感", heroVoice.stats[2]]].map(([ico, label, val]) => (
+                  <div key={label} className="hero-stat">
+                    <span className="hero-stat-ico"><Icon name={ico} size={17} /></span>
+                    <span className="hero-stat-label">{label}</span>
+                    <span className="hero-stat-val">{val}</span>
+                    <span className="hero-stat-bar"><i style={{ width: `${val}%` }} /></span>
+                  </div>
+                ))}
+              </div>
+              <div className="row">
+                <button className="btn-generate hero-listen" onClick={toggleHeroPlay}>
+                  <Icon name={heroPlaying ? "pause" : "play"} size={19} />
+                  {heroPlaying ? "暂停试听" : "试听这个音色"}
+                </button>
+                <button className="btn-secondary hero-use" onClick={() => {
+                  switchProvider("fish"); setVoiceId(heroVoice.referenceId); setTab("create");
+                }}>使用</button>
+              </div>
+              <audio ref={heroAudioRef} key={heroVoice.slug} src={`/voices/${heroVoice.slug}.mp3`}
+                     preload="metadata" onPlay={() => setHeroPlaying(true)}
+                     onPause={() => setHeroPlaying(false)} onEnded={() => setHeroPlaying(false)} />
+            </div>
+          </div>
+          <div className="chips cat-chips" role="tablist" aria-label="音色分类">
+            {VOICE_CATS.map((c) => (
+              <button key={c} type="button" role="tab" aria-selected={voiceCat === c}
+                      className={`chip cat-chip ${voiceCat === c ? "on" : ""}`}
+                      onClick={() => setVoiceCat(c)}>{c}</button>
+            ))}
+          </div>
+          {shownVoices.length === 0 && <p className="small" style={{ padding: "8px 2px" }}>这个分类下还没有音色。</p>}
           <div className="voice-grid">
-            {allVoices.map((v) => (
-              <div key={v.referenceId} className={`voice-card ${v.referenceId === voiceId ? "sel" : ""}`}>
+            {shownVoices.map((v) => (
+              <div key={v.referenceId} onClick={() => pickHero(v)}
+                   className={`voice-card ${v.referenceId === voiceId ? "sel" : ""} ${v.slug === heroSlug ? "hero-on" : ""}`}>
                 <div className="voice-head">
                   {v.slug
                     ? <img className="avatar avatar-img" src={`/voices/avatars/${v.slug}.jpg`} alt={v.name} loading="lazy" />
@@ -704,17 +778,17 @@ export default function Home() {
                 </div>
                 <button type="button" title="点按复制 reference_id"
                         className={`voice-ref ${copiedRef === v.referenceId ? "copied" : ""}`}
-                        onClick={() => copyRef(v.referenceId)}>
+                        onClick={(e) => { e.stopPropagation(); copyRef(v.referenceId); }}>
                   {copiedRef === v.referenceId ? "已复制：" : "reference_id："}{v.referenceId}
                 </button>
-                {v.slug && <Player url={`/voices/${v.slug}.mp3`} />}
+                {v.slug && <div onClick={(e) => e.stopPropagation()}><Player url={`/voices/${v.slug}.mp3`} /></div>}
                 <div className="row" style={{ marginTop: 10 }}>
-                  <button className="btn-secondary" onClick={() => { switchProvider("fish"); setVoiceId(v.referenceId); setTab("create"); }}>
+                  <button className="btn-secondary" onClick={(e) => { e.stopPropagation(); switchProvider("fish"); setVoiceId(v.referenceId); setTab("create"); }}>
                     使用
                   </button>
                   {!v.slug && (
-                    <button className="btn-secondary danger" onClick={() =>
-                      saveCustom(customVoices.filter((c) => c.referenceId !== v.referenceId))}>删除</button>
+                    <button className="btn-secondary danger" onClick={(e) => { e.stopPropagation();
+                      saveCustom(customVoices.filter((c) => c.referenceId !== v.referenceId)); }}>删除</button>
                   )}
                 </div>
               </div>
