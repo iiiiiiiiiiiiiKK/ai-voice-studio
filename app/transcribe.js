@@ -411,6 +411,23 @@ export default function Transcribe({ Player, Icon, downloadBlob, onSaveToLibrary
                 setSavedMsg(ok ? "已存入素材库，去「素材」页查看" : "素材库里已存在这条转写，未重复保存");
               } catch { setSavedMsg("保存失败，浏览器存储可能已满"); }
             }}>存素材库</button>
+            <button className="btn-secondary tr-export" onClick={async () => {
+              const title = `${baseName} 转写`;
+              if (blob && navigator.canShare) {
+                const file = new File([blob], `${baseName}-转写${dateStr}.${srcExt}`,
+                  { type: blob.type || "audio/mpeg" });
+                if (navigator.canShare({ files: [file] })) {
+                  try { await navigator.share({ files: [file], title, text: fullText }); return; }
+                  catch (e) { if (e && e.name === "AbortError") return; }
+                }
+              }
+              if (navigator.share) {
+                try { await navigator.share({ title, text: fullText }); return; }
+                catch (e) { if (e && e.name === "AbortError") return; }
+              }
+              try { await navigator.clipboard.writeText(fullText); } catch {}
+              setSavedMsg("当前浏览器不支持系统分享，已复制全文，可粘贴发送");
+            }}>分享</button>
           </div>
           {savedMsg && <div className="ok" style={{ marginTop: 10, marginBottom: 0 }}>{savedMsg}</div>}
         </div>
