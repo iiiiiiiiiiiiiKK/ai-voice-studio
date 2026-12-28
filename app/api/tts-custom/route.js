@@ -10,7 +10,7 @@ export async function POST(req) {
   catch { return Response.json({ error: "请求格式不正确" }, { status: 400 }); }
   const { text, baseUrl, model, voice, format = "mp3", speed = 1 } = body || {};
   const key = req.headers.get("x-custom-key") || "";
-  if (!baseUrl) return Response.json({ error: "还没有填写自定义接口 Base URL，请先到 Settings 配置。" }, { status: 400 });
+  if (!baseUrl) return Response.json({ error: "还没有填写自定义接口 Base URL，请先到「设置」配置。" }, { status: 400 });
   if (!model) return Response.json({ error: "请填写自定义接口 Model" }, { status: 400 });
   if (!voice) return Response.json({ error: "请填写自定义接口 Voice" }, { status: 400 });
   if (!text || !String(text).trim()) return Response.json({ error: "文本不能为空" }, { status: 400 });

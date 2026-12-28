@@ -11,7 +11,7 @@ export async function POST(req) {
   const key = req.headers.get("x-minimax-key");
   if (!key) {
     return Response.json(
-      { error: "还没有填写 MiniMax API Key，请先到 Settings 填入你自己的 Key。" },
+      { error: "还没有填写 MiniMax API Key，请先到「设置」填入你自己的 Key。" },
       { status: 401 }
     );
   }
@@ -66,7 +66,7 @@ export async function POST(req) {
   if (!upstream.ok || (statusCode !== undefined && statusCode !== 0)) {
     let msg = j?.base_resp?.status_msg || detail.slice(0, 300);
     if (upstream.status === 401 || upstream.status === 403 || statusCode === 1004 || statusCode === 2049)
-      msg = `MiniMax Key 无效或无权限：${msg}（国内/国际域名不互通，可在 Settings 切换区域）`;
+      msg = `MiniMax Key 无效或无权限：${msg}（国内/国际域名不互通，可在「设置」切换区域）`;
     else if (statusCode === 1008 || statusCode === 2056)
       msg = `MiniMax 账户余额或额度不足：${msg}`;
     return Response.json(

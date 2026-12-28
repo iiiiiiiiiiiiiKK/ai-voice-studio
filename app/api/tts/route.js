@@ -6,7 +6,7 @@ export async function POST(req) {
   const key = req.headers.get("x-fish-key");
   if (!key) {
     return Response.json(
-      { error: "还没有填写 Fish API Key，请先到 Settings 填入你自己的 Key。" },
+      { error: "还没有填写 Fish API Key，请先到「设置」填入你自己的 Key。" },
       { status: 401 }
     );
   }

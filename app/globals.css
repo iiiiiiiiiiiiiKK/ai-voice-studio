@@ -100,7 +100,7 @@ a{color:inherit}
   border-top:.5px solid var(--border);padding:8px 12px calc(8px + env(safe-area-inset-bottom))}
 .bottom-nav .inner{max-width:560px;margin:0 auto;display:flex}
 .bottom-nav button{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;
-  font-size:11px;color:var(--muted);padding:4px 0;min-height:48px}
+  font-size:11px;color:var(--muted);padding:4px 0;min-height:48px;white-space:nowrap}
 .bottom-nav button.on{color:var(--text);font-weight:600}
 .bottom-nav .ico{display:flex;line-height:0}
 input[type=range]{width:100%;accent-color:var(--text)}

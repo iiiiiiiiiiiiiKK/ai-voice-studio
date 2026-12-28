@@ -256,7 +256,7 @@ export default function Home() {
     if (!text.trim()) { setErr("先输入要生成的文本。"); return; }
     let url, headers, payload, voiceName, modelName;
     if (provider === "minimax") {
-      if (!mmKey) { setErr("还没有填写 MiniMax API Key。点下方 Settings 填入你自己的 Key 后再生成。"); setTab("settings"); return; }
+      if (!mmKey) { setErr("还没有填写 MiniMax API Key。点下方「设置」填入你自己的 Key 后再生成。"); setTab("settings"); return; }
       const vid = mmVoiceCustom.trim() || mmVoice;
       url = "/api/tts-minimax";
       headers = { "Content-Type": "application/json", "x-minimax-key": mmKey };
@@ -265,7 +265,7 @@ export default function Home() {
       voiceName = vid; modelName = mmModel;
     } else if (provider === "custom") {
       if (!customCfg.baseUrl || !customCfg.model || !customCfg.voice) {
-        setErr("自定义接口还没配置完整。点下方 Settings 填 Base URL、Model 和 Voice。"); setTab("settings"); return;
+        setErr("自定义接口还没配置完整。点下方「设置」填 Base URL、Model 和 Voice。"); setTab("settings"); return;
       }
       url = "/api/tts-custom";
       headers = { "Content-Type": "application/json", "x-custom-key": customCfg.apiKey || "" };
@@ -273,7 +273,7 @@ export default function Home() {
                   voice: customCfg.voice, format, speed };
       voiceName = customCfg.voice; modelName = customCfg.model;
     } else {
-      if (!apiKey) { setErr("还没有填写 Fish API Key。点下方 Settings 填入你自己的 Key 后再生成。"); setTab("settings"); return; }
+      if (!apiKey) { setErr("还没有填写 Fish API Key。点下方「设置」填入你自己的 Key 后再生成。"); setTab("settings"); return; }
       url = "/api/tts";
       headers = { "Content-Type": "application/json", "x-fish-key": apiKey };
       payload = { text, referenceId: voiceId, model, format, speed };
@@ -419,7 +419,7 @@ export default function Home() {
               <p className="small" style={{ lineHeight: 1.6 }}>
                 {customCfg.baseUrl
                   ? <>当前：{customCfg.baseUrl} · Model {customCfg.model || "未填"} · Voice {customCfg.voice || "未填"}</>
-                  : "还没配置。点下方 Settings 填 Base URL、API Key、Model 和 Voice。"}
+                  : "还没配置。点下方「设置」填 Base URL、API Key、Model 和 Voice。"}
               </p>
             </>)}
             <p className="label" style={{ marginTop: 12 }}>文本</p>
@@ -460,7 +460,7 @@ export default function Home() {
             </>)}
             {provider === "custom" && (
               <p className="small" style={{ lineHeight: 1.6 }}>
-                模型与音色在 Settings 的自定义接口里配置，这里只调语速和格式。
+                模型与音色在「设置」的自定义接口里配置，这里只调语速和格式。
               </p>
             )}
             <div className="row row-stack" style={{ marginTop: 14 }}>
@@ -488,14 +488,14 @@ export default function Home() {
             {provider === "fish" && !apiKey && (
               <p className="small" style={{ marginTop: 10, lineHeight: 1.6 }}>
                 还没有 Fish Key？到 <a href="https://fish.audio" target="_blank" rel="noreferrer">fish.audio</a> 注册，
-                在 API 页面创建 Key，然后填到 Settings。免费模型 s3-pro-free 不扣费。
+                在 API 页面创建 Key，然后填到「设置」。免费模型 s3-pro-free 不扣费。
               </p>
             )}
             {provider === "minimax" && !mmKey && (
               <p className="small" style={{ marginTop: 10, lineHeight: 1.6 }}>
                 还没有 MiniMax Key？到 <a href="https://platform.minimaxi.com" target="_blank" rel="noreferrer">platform.minimaxi.com</a>（国内）
                 或 <a href="https://platform.minimax.io" target="_blank" rel="noreferrer">platform.minimax.io</a>（国际）注册创建，
-                然后填到 Settings，并选对区域。
+                然后填到「设置」，并选对区域。
               </p>
             )}
           </div>
@@ -555,7 +555,7 @@ export default function Home() {
             </div>
             <p className="add-voice-desc">
               上方是本站内置音色；这里填你自己在 Fish Audio 的音色 reference_id，
-              添加后只保存在本机浏览器，和内置音色一起出现在列表与 Create 里。
+              添加后只保存在本机浏览器，和内置音色一起出现在列表与「创作」里。
             </p>
             <input type="text" placeholder="音色名称" value={newVoice.name}
                    onChange={(e) => setNewVoice({ ...newVoice, name: e.target.value })} />
@@ -732,9 +732,9 @@ export default function Home() {
       </p>
 
       <nav className="bottom-nav"><div className="inner">
-        {[["create", "mic", "Create"], ["voices", "headphones", "Voices"],
-          ["transcribe", "transcribe", "Transcribe"], ["library", "folder", "Library"],
-          ["settings", "sliders", "Settings"]].map(([id, ico, label]) => (
+        {[["create", "mic", "创作"], ["voices", "headphones", "音色"],
+          ["transcribe", "transcribe", "转写"], ["library", "folder", "素材"],
+          ["settings", "sliders", "设置"]].map(([id, ico, label]) => (
           <button key={id} className={tab === id ? "on" : ""} onClick={() => setTab(id)}>
             <span className="ico"><Icon name={ico} size={23} /></span>{label}
           </button>
