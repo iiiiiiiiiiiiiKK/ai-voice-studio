@@ -4,7 +4,7 @@
 
 ## 在线使用
 
-在线网址：https://ai-voice-studio-one.vercel.app
+在线网址：https://voice.321.market
 
 打开网址 → Settings 填入对应服务商 API Key → Create 选服务商和音色、输入文本 → 生成。
 
