@@ -573,7 +573,9 @@ export default function Home() {
         </>
       )}
 
-      {tab === "transcribe" && <Transcribe Player={Player} Icon={Icon} downloadBlob={downloadBlob} />}
+      <div style={{ display: tab === "transcribe" ? "block" : "none" }}>
+        <Transcribe Player={Player} Icon={Icon} downloadBlob={downloadBlob} />
+      </div>
 
       {tab === "library" && (
         <>
