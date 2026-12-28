@@ -2,7 +2,7 @@ import "./globals.css";
 
 export const metadata = {
   title: "AI Voice Studio — AI 配音工作台",
-  description: "内置 20 个 Fish Audio 克隆音色，填入你自己的 Fish API Key 即可生成语音、试听、导出。",
+  description: "内置 21 个 Fish Audio 克隆音色，填入你自己的 Fish API Key 即可生成语音、试听、导出。",
 };
 
 export const viewport = {
