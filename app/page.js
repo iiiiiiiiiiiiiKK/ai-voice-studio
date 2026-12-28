@@ -612,7 +612,7 @@ export default function Home() {
                           className={"voice-pick" + (v.referenceId === voiceId ? " on" : "")}
                           onClick={() => setVoiceId(v.referenceId)}>
                     {v.slug
-                      ? <img className="pick-avatar" src={`/voices/avatars/${v.slug}.jpg`} alt={v.name} loading="lazy" />
+                      ? <img className="pick-avatar" src={`/voices/avatars/${v.slug}-v2.jpg`} alt={v.name} loading="lazy" />
                       : <span className="pick-avatar" style={{ background: AVATAR_BG[i % AVATAR_BG.length] }}>{v.name.slice(0, 1)}</span>}
                     <span className="pick-name">{v.name}</span>
                     <span className="pick-wave" aria-hidden="true">
@@ -755,7 +755,7 @@ export default function Home() {
                   <button key={v.slug} type="button" className="hero-slide"
                           aria-label={`试听${v.name}（左右滑动可切换音色）`}
                           onClick={toggleHeroPlay}>
-                    <img className="hero-img" src={`/voices/heroes/${v.slug}-v2.jpg`} alt={v.name}
+                    <img className="hero-img" src={`/voices/heroes/${v.slug}-v3.jpg`} alt={v.name}
                          width="1280" height="720" style={{ objectPosition: v.focal || "center" }}
                          loading={i === heroIndex ? "eager" : "lazy"} decoding="async" draggable="false" />
                     <span className={`hero-play-badge ${heroPlaying && i === heroIndex ? "on" : ""}`}>
@@ -825,7 +825,7 @@ export default function Home() {
                    className={`voice-card ${v.referenceId === voiceId ? "sel" : ""} ${v.slug === heroSlug ? "hero-on" : ""}`}>
                 <div className="voice-head">
                   {v.slug
-                    ? <img className="avatar avatar-img" src={`/voices/avatars/${v.slug}.jpg`} alt={v.name} loading="lazy" />
+                    ? <img className="avatar avatar-img" src={`/voices/avatars/${v.slug}-v2.jpg`} alt={v.name} loading="lazy" />
                     : <div className="avatar">{v.name.slice(0, 1)}</div>}
                   <div className="voice-head-text">
                     <div className="voice-name">{v.name}</div>

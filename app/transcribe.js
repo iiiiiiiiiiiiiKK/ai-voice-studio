@@ -415,7 +415,7 @@ export default function Transcribe({ Player, Icon, downloadBlob }) {
         </div>
         {DEMOS.map((d) => (
           <div className="demo-item" key={d.slug}>
-            <img className="avatar avatar-img" src={`/voices/avatars/${d.slug}.jpg`} alt={d.name} loading="lazy" />
+            <img className="avatar avatar-img" src={`/voices/avatars/${d.slug}-v2.jpg`} alt={d.name} loading="lazy" />
             <div className="grow">
               <div className="voice-name">{d.name}</div>
               <div className="small">内置演示音频 · {d.dur}</div>
