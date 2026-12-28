@@ -728,7 +728,7 @@ export default function Home() {
           </svg>
           @oAdam新新
         </a><br />
-        内置音色为 Fish Audio unlist 模型；选择付费模型则三家生成均会消耗你自己账户的额度。
+        内置音色为 Fish Audio unlist 模型；注意付费模型均会消耗额度。
       </p>
 
       <nav className="bottom-nav"><div className="inner">
