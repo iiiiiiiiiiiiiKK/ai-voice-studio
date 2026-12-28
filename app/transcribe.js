@@ -372,7 +372,7 @@ export default function Transcribe({ Player, Icon, downloadBlob }) {
       )}
 
       <p className="small tr-credit">
-        TinyASR（GPL-3.0-or-later） 模型：<a href="https://huggingface.co/TelegramMessenger/TinyASR" target="_blank" rel="noreferrer">HuggingFace</a>
+        转写引擎 TinyASR（GPL-3.0-or-later） 模型：<a href="https://huggingface.co/TelegramMessenger/TinyASR" target="_blank" rel="noreferrer">HuggingFace</a>
       </p>
     </>
   );

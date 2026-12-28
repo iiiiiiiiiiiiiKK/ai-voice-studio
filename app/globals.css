@@ -169,4 +169,5 @@ input[type=range]{width:100%;accent-color:var(--text)}
   border-radius:7px;padding:3px 7px;margin-top:2px;font-variant-numeric:tabular-nums}
 .tr-copy{flex:1.2}
 .tr-export{height:50px;flex:1}
-.tr-credit{line-height:1.7;margin:4px 2px 0}
+.tr-credit{text-align:center;color:var(--muted);font-size:12px;line-height:1.7;margin:22px 2px 0}
+.tr-credit + .footer-note{margin-top:0}
