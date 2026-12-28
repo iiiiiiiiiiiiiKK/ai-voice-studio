@@ -240,6 +240,12 @@ export default function Home() {
   const fileRef = useRef(null);
   const backupRef = useRef(null);
 
+  useEffect(() => {
+    if (!okMsg) return;
+    const t = setTimeout(() => setOkMsg(""), 3500);
+    return () => clearTimeout(t);
+  }, [okMsg]);
+
   const allVoices = [...BUILTIN_VOICES, ...customVoices];
   const currentVoice = allVoices.find((v) => v.referenceId === voiceId) || BUILTIN_VOICES[0];
 
@@ -499,7 +505,7 @@ export default function Home() {
           </button>
         </div>
       </header>
-      <p className="sub">AI 配音工作台 · 内置 21 个克隆音色 · 填自己的 Fish Key 即可生成</p>
+      <p className="sub">AI 配音工作台 · 内置 21 个克隆音色 · 填自己的 Key 即可生成</p>
       {err && <div className="err">{err}</div>}
       {okMsg && <div className="ok">{okMsg}</div>}
 
@@ -542,7 +548,7 @@ export default function Home() {
                 </span>
               </div>
             </div>
-            <p className="small polish-hint">AI 润色为本地规则处理（标点、空格、停顿），不调用大模型、不上传文本。</p>
+            <p className="small polish-hint">AI 润色为本地规则处理，不调用大模型、不上传文本。</p>
 
             <div className="section-head">
               <span className="section-title">选择音色</span>
@@ -554,7 +560,9 @@ export default function Home() {
                   <button key={v.referenceId}
                           className={"voice-pick" + (v.referenceId === voiceId ? " on" : "")}
                           onClick={() => setVoiceId(v.referenceId)}>
-                    <span className="pick-avatar" style={{ background: AVATAR_BG[i % AVATAR_BG.length] }}>{v.name.slice(0, 1)}</span>
+                    {v.slug
+                      ? <img className="pick-avatar" src={`/voices/avatars/${v.slug}.jpg`} alt={v.name} loading="lazy" />
+                      : <span className="pick-avatar" style={{ background: AVATAR_BG[i % AVATAR_BG.length] }}>{v.name.slice(0, 1)}</span>}
                     <span className="pick-name">{v.name}</span>
                     <span className="pick-wave" aria-hidden="true">
                       {[7, 13, 18, 10, 15].map((h, j) => (
@@ -580,9 +588,6 @@ export default function Home() {
                   : "还没配置。点下方「设置」填 Base URL、API Key、Model 和 Voice。"}
               </p>
             )}
-            <div className="meta"><span>当前：{provider === "fish" ? currentVoice.name
-                : provider === "minimax" ? (mmVoiceCustom.trim() || mmVoice)
-                : (customCfg.voice || "自定义未配置")}</span><span>{format.toUpperCase()} · {speed.toFixed(2)}×</span></div>
 
             <button className="btn-generate" disabled={busy} onClick={generate}>
               {busy ? "生成中…" : providerKeyReady ? <><Icon name="wave" size={21} /> 生成语音</>
@@ -688,7 +693,9 @@ export default function Home() {
             {allVoices.map((v) => (
               <div key={v.referenceId} className={`voice-card ${v.referenceId === voiceId ? "sel" : ""}`}>
                 <div className="voice-head">
-                  <div className="avatar">{v.name.slice(0, 1)}</div>
+                  {v.slug
+                    ? <img className="avatar avatar-img" src={`/voices/avatars/${v.slug}.jpg`} alt={v.name} loading="lazy" />
+                    : <div className="avatar">{v.name.slice(0, 1)}</div>}
                   <div className="voice-head-text">
                     <div className="voice-name">{v.name}</div>
                     <div className="voice-tags">{v.tags || "自定义音色"}</div>
