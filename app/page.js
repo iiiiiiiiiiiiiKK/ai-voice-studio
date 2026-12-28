@@ -168,10 +168,22 @@ const MINIMAX_EMOTIONS = [["auto", "自动"], ["happy", "开心"], ["sad", "悲�
   ["fearful", "害怕"], ["disgusted", "厌恶"], ["surprised", "惊讶"], ["calm", "平静"],
   ["fluent", "流畅"], ["whisper", "耳语"]];
 
+
+const THEMES = [["light", "浅色极简"], ["dark", "深色专业"], ["warm", "暖灰编辑"],
+  ["teal", "深海青"], ["gold", "黑金"], ["forest", "森林绿"]];
+const THEME_ICONS = {
+  light: <><circle cx="12" cy="12" r="4" /><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" /></>,
+  dark: <path d="M21 12.8A9 9 0 1 1 11.2 3 7 7 0 0 0 21 12.8Z" />,
+  warm: <><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V2H6.5A2.5 2.5 0 0 0 4 4.5v15Z" /><path d="M4 19.5A2.5 2.5 0 0 0 6.5 22H20v-5" /></>,
+  teal: <path d="M2 12c2.5-3 5-3 7.5 0S14.5 15 17 12s3.5-2.6 5-1M2 17c2.5-3 5-3 7.5 0S14.5 20 17 17s3.5-2.6 5-1" />,
+  gold: <path d="M12 3l1.9 5.6L19.5 10l-5.6 1.9L12 17.5l-1.9-5.6L4.5 10l5.6-1.4L12 3ZM19 16l.8 2.2L22 19l-2.2.8L19 22l-.8-2.2L16 19l2.2-.8L19 16Z" />,
+  forest: <path d="M11 20A7 7 0 0 1 4 13c0-4 3-8 9-9 4-.7 7 0 7 0s-.3 4-1.5 8c-1.4 4.7-4.5 8-7.5 8ZM4 21c4-6 8-10 12-12" />,
+};
+
 /* ---------- 主应用 ---------- */
 export default function Home() {
   const [tab, setTab] = useState("create");
-  const [theme, setTheme] = useState("dark");
+  const [theme, setTheme] = useState("light");
   const [apiKey, setApiKey] = useState("");
   const [keyInput, setKeyInput] = useState("");
   const [customVoices, setCustomVoices] = useState([]);
@@ -206,7 +218,7 @@ export default function Home() {
   const currentVoice = allVoices.find((v) => v.referenceId === voiceId) || BUILTIN_VOICES[0];
 
   useEffect(() => {
-    const t = localStorage.getItem("avs-theme") || "dark";
+    const t = THEMES.some(([id]) => id === localStorage.getItem("avs-theme")) ? localStorage.getItem("avs-theme") : "light";
     setTheme(t); document.documentElement.dataset.theme = t;
     setApiKey(localStorage.getItem("avs-fish-key") || "");
     setProvider(localStorage.getItem("avs-provider") || "fish");
@@ -224,6 +236,10 @@ export default function Home() {
   const applyTheme = (t) => {
     setTheme(t); document.documentElement.dataset.theme = t;
     localStorage.setItem("avs-theme", t);
+  };
+  const cycleTheme = () => {
+    const i = THEMES.findIndex(([id]) => id === theme);
+    applyTheme(THEMES[(i + 1) % THEMES.length][0]);
   };
   const saveCustom = (list) => {
     setCustomVoices(list);
@@ -380,6 +396,15 @@ export default function Home() {
               <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231 5.451-6.231Zm-1.161 17.52h1.833L7.084 4.126H5.117l11.966 15.644Z" />
             </svg>
           </a>
+          <span className="topbar-divider" aria-hidden="true" />
+          <button className="github-btn" onClick={cycleTheme}
+             aria-label={"主题：" + (THEMES.find(([id]) => id === theme) || THEMES[0])[1] + "，点击切换"}
+             title={"主题：" + (THEMES.find(([id]) => id === theme) || THEMES[0])[1]}>
+            <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor"
+                 strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              {THEME_ICONS[theme] || THEME_ICONS.light}
+            </svg>
+          </button>
         </div>
       </header>
       <p className="sub">AI 配音工作台 · 内置 21 个克隆音色 · 填自己的 Fish Key 即可生成</p>
@@ -703,9 +728,11 @@ export default function Home() {
           </div>
           <div className="card">
             <p className="label">主题</p>
-            <div className="seg">
-              <button className={theme === "light" ? "on" : ""} onClick={() => applyTheme("light")}>浅色</button>
-              <button className={theme === "dark" ? "on" : ""} onClick={() => applyTheme("dark")}>深色</button>
+            <div className="chips" style={{ flexWrap: "wrap", overflowX: "visible" }}>
+              {THEMES.map(([id, label]) => (
+                <button key={id} className={"chip" + (theme === id ? " on" : "")}
+                        style={{ height: 44 }} onClick={() => applyTheme(id)}>{label}</button>
+              ))}
             </div>
           </div>
           <div className="card">
