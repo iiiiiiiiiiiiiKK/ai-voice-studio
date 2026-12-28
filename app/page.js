@@ -329,6 +329,13 @@ export default function Home() {
     localStorage.setItem("avs-custom-voices", JSON.stringify(list));
   };
   const refreshAssets = () => idbAll().then(setAssets).catch(() => {});
+  async function saveTranscriptToLibrary({ name, blob, text, segments }) {
+    const all = await idbAll();
+    if (all.some((a) => a.kind === "转写" && a.text === text && a.blob && a.blob.size === blob.size)) return false;
+    await idbPut({ id: Date.now(), name, blob, kind: "转写", createdAt: Date.now(),
+                   note: "语音转文字", text, segments });
+    refreshAssets(); return true;
+  }
   const copyRef = async (id) => {
     try { await navigator.clipboard.writeText(id); }
     catch {
@@ -877,7 +884,7 @@ export default function Home() {
       )}
 
       <div style={{ display: tab === "transcribe" ? "block" : "none" }}>
-        <Transcribe Player={Player} Icon={Icon} downloadBlob={downloadBlob} />
+        <Transcribe Player={Player} Icon={Icon} downloadBlob={downloadBlob} onSaveToLibrary={saveTranscriptToLibrary} />
       </div>
 
       {tab === "library" && (
@@ -912,6 +919,19 @@ export default function Home() {
               <Player blob={a.blob}
                 onExport={() => downloadBlob(a.blob, a.name)}
                 onShare={() => shareBlob(a.blob, a.name)} />
+              {a.text && (
+                <details className="lib-text">
+                  <summary>转写文本（{a.text.length} 字）</summary>
+                  {(a.segments && a.segments.length ? a.segments : [{ start: 0, text: a.text }]).map((s, i) => (
+                    <p key={i}><span className="tr-time">{String(Math.floor(s.start / 60)).padStart(2, "0")}:{String(Math.floor(s.start % 60)).padStart(2, "0")}</span> {s.text}</p>
+                  ))}
+                  <div className="row" style={{ marginTop: 8 }}>
+                    <button className="btn-secondary" onClick={() => downloadBlob(
+                      new Blob([a.text], { type: "text/plain;charset=utf-8" }),
+                      a.name.replace(/\.[^.]+$/, "") + ".txt")}>下载文本 TXT</button>
+                  </div>
+                </details>
+              )}
             </div>
           ))}
         </>

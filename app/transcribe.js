@@ -198,7 +198,7 @@ const fmtSrt = (s) => {
   return `${String(Math.floor(s / 3600)).padStart(2, "0")}:${String(Math.floor(s / 60) % 60).padStart(2, "0")}:${String(Math.floor(s) % 60).padStart(2, "0")},${String(ms).padStart(3, "0")}`;
 };
 
-export default function Transcribe({ Player, Icon, downloadBlob }) {
+export default function Transcribe({ Player, Icon, downloadBlob, onSaveToLibrary }) {
   const [lang, setLang] = useState("zh-Hans");
   const [phase, setPhase] = useState("idle"); // idle|download|load|decode|recognize|done|error
   const [statusText, setStatusText] = useState("");
@@ -208,6 +208,7 @@ export default function Transcribe({ Player, Icon, downloadBlob }) {
   const [segments, setSegments] = useState([]);
   const [error, setError] = useState("");
   const [copied, setCopied] = useState(false);
+  const [savedMsg, setSavedMsg] = useState("");
   const [recording, setRecording] = useState(false);
   const [recSec, setRecSec] = useState(0);
   const fileRef = useRef(null);
@@ -220,7 +221,7 @@ export default function Transcribe({ Player, Icon, downloadBlob }) {
   useEffect(() => () => { try { recRef.current?.stream?.getTracks().forEach((t) => t.stop()); } catch {} }, []);
 
   async function transcribe(inputBlob, name) {
-    setError(""); setSegments([]); setCopied(false);
+    setError(""); setSegments([]); setCopied(false); setSavedMsg("");
     setBlob(inputBlob);
     setFileInfo({ name, size: inputBlob.size });
     try {
@@ -401,7 +402,17 @@ export default function Transcribe({ Player, Icon, downloadBlob }) {
               blob && downloadBlob(blob, `${baseName}-转写${dateStr}.${srcExt}`)}>
               导出音频
             </button>
+            <button className="btn-secondary tr-export" disabled={!blob || !onSaveToLibrary} onClick={async () => {
+              try {
+                const ok = await onSaveToLibrary({
+                  name: `${baseName}-转写${dateStr}.${srcExt}`, blob, text: fullText,
+                  segments: segments.map((s) => ({ start: s.start, end: s.end, text: s.text })),
+                });
+                setSavedMsg(ok ? "已存入素材库，去「素材」页查看" : "素材库里已存在这条转写，未重复保存");
+              } catch { setSavedMsg("保存失败，浏览器存储可能已满"); }
+            }}>存素材库</button>
           </div>
+          {savedMsg && <div className="ok" style={{ marginTop: 10, marginBottom: 0 }}>{savedMsg}</div>}
         </div>
       )}
 
