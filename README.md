@@ -1,6 +1,6 @@
 # AI Voice Studio — 开源 AI 配音工作台
 
-内置 18 个 Fish Audio 克隆音色，支持 Fish Audio / MiniMax / 自定义 OpenAI 兼容接口三家，填入你自己的 API Key 即可生成语音、试听、导出。无需注册本站账号，Key 只存在你自己的浏览器里。作者 [@oAdam新新](https://x.com/0xkillcoin)。
+内置 19 个 Fish Audio 克隆音色，支持 Fish Audio / MiniMax / 自定义 OpenAI 兼容接口三家，填入你自己的 API Key 即可生成语音、试听、导出。无需注册本站账号，Key 只存在你自己的浏览器里。作者 [@oAdam新新](https://x.com/0xkillcoin)。
 
 ## 在线使用
 
@@ -13,7 +13,7 @@
 ## 功能
 
 - **Create**：三家服务商切换（Fish Audio / MiniMax / 自定义）
-  - Fish Audio：18 个内置音色 + 自定义 reference_id、模型选择（s3-pro-free 免费 / s2.1-pro 等付费）、语速
+  - Fish Audio：19 个内置音色 + 自定义 reference_id、模型选择（s3-pro-free 免费 / s2.1-pro 等付费）、语速
   - MiniMax：国内/国际区域、speech-02-hd 等模型、常用音色预设 + 手填 Voice ID、语速/音量/音调/情绪
   - 自定义：OpenAI 兼容接口（Base URL + API Key + Model + Voice），只允许 https 公网地址
   - 通用：MP3/WAV 格式、多版本保留、波形试听、导出与系统分享
@@ -46,6 +46,7 @@
 | 哭腔甜甜音 | `597a89c1512c493c8be2ae98fd542460` | 哭腔 · 甜甜 · 惹人怜 |
 | 赖床音 | `53f773c0a6894361b77fccf2a64b2882` | 赖床 · 慵懒 · 奶音 |
 | 夸夸彩虹屁音 | `b05e27316e75410f8db516014895116f` | 夸夸 · 彩虹屁 · 元气 |
+| 凶巴巴关心音 | `47107b27b7d34d6aa1233ac1e84c6a4b` | 暴躁 · 关心 · 凶巴巴 |
 
 ## 隐私
 
