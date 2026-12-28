@@ -380,7 +380,7 @@ export default function Home() {
           </a>
         </div>
       </header>
-      <p className="sub">AI 配音工作台 · 内置 20 个克隆音色 · 填自己的 Fish Key 即可生成</p>
+      <p className="sub">AI 配音工作台 · 内置 21 个克隆音色 · 填自己的 Fish Key 即可生成</p>
       {err && <div className="err">{err}</div>}
       {okMsg && <div className="ok">{okMsg}</div>}
 
@@ -395,7 +395,7 @@ export default function Home() {
               ))}
             </div>
             {provider === "fish" && (<>
-              <p className="label" style={{ marginTop: 14 }}>音色（Fish Audio 内置 20 个）</p>
+              <p className="label" style={{ marginTop: 14 }}>音色（Fish Audio 内置 21 个）</p>
               <div className="chips">
                 {allVoices.map((v) => (
                   <button key={v.referenceId} className={`chip ${v.referenceId === voiceId ? "on" : ""}`}
