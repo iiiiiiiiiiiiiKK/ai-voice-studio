@@ -258,7 +258,7 @@ export default function Home() {
   const allVoices = [...BUILTIN_VOICES, ...customVoices];
   const currentVoice = allVoices.find((v) => v.referenceId === voiceId) || BUILTIN_VOICES[0];
   const heroVoice = BUILTIN_VOICES.find((v) => v.slug === heroSlug) || BUILTIN_VOICES[0];
-  const VOICE_CATS = ["全部", "少女", "御姐", "撒娇", "日常", "治愈", "搞笑", "哄睡"];
+  const VOICE_CATS = ["全部", "少女", "御姐", "撒娇", "日常", "治愈", "搞笑", "哄睡", "解说"];
   const shownVoices = voiceCat === "全部" ? allVoices
     : allVoices.filter((v) => (v.cats || []).includes(voiceCat));
   const heroIndex = Math.max(0, BUILTIN_VOICES.findIndex((v) => v.slug === heroSlug));
@@ -563,7 +563,7 @@ export default function Home() {
           </button>
         </div>
       </header>
-      <p className="sub">AI 配音工作台 · 内置 21 个克隆音色 · 填自己的 Key 即可生成</p>
+      <p className="sub">AI 配音工作台 · 内置 {BUILTIN_VOICES.length} 个克隆音色 · 填自己的 Key 即可生成</p>
       {err && <div className="err">{err}</div>}
       {okMsg && <div className="ok">{okMsg}</div>}
 
