@@ -1,6 +1,6 @@
 # AI Voice Studio — 开源 AI 配音工作台
 
-内置 23 个 Fish Audio 克隆音色，支持 Fish Audio / MiniMax / 自定义 OpenAI 兼容接口三家，填入你自己的 API Key 即可生成语音、试听、导出；另有 TinyASR 本地语音转文字，浏览器里识别、不上传、不用 Key。无需注册本站账号，Key 只存在你自己的浏览器里。作者 [@oAdam新新](https://x.com/0xkillcoin)。
+内置 24 个 Fish Audio 克隆音色，支持 Fish Audio / MiniMax / 自定义 OpenAI 兼容接口三家，填入你自己的 API Key 即可生成语音、试听、导出；另有 TinyASR 本地语音转文字，浏览器里识别、不上传、不用 Key。无需注册本站账号，Key 只存在你自己的浏览器里。作者 [@oAdam新新](https://x.com/0xkillcoin)。
 
 ## 在线使用
 
@@ -13,7 +13,7 @@
 ## 功能
 
 - **Create**：三家服务商切换（Fish Audio / MiniMax / 自定义）
-  - Fish Audio：23 个内置音色 + 自定义 reference_id、模型选择（s3-pro-free 免费 / s2.1-pro 等付费）、语速
+  - Fish Audio：24 个内置音色 + 自定义 reference_id、模型选择（s3-pro-free 免费 / s2.1-pro 等付费）、语速
   - MiniMax：国内/国际区域、speech-02-hd 等模型、常用音色预设 + 手填 Voice ID、语速/音量/音调/情绪
   - 自定义：OpenAI 兼容接口（Base URL + API Key + Model + Voice），只允许 https 公网地址
   - 通用：MP3/WAV 格式、多版本保留、波形试听、导出与系统分享
@@ -50,6 +50,9 @@
 | 凶巴巴关心音 | `47107b27b7d34d6aa1233ac1e84c6a4b` | 暴躁 · 关心 · 凶巴巴 |
 | 奶茶少女音 | `ada8dd2bf1384c149479522590d5977c` | 少女 · 日常 · 软糯 |
 | 陪我少女音 | `45b84da5430a4afba95a96285e99294e` | 少女 · 撒娇 · 声控 |
+| 故事大叔音 | `7a13535240c54c8e9bf43972288dac44` | 解说 · 旁白 · 故事 |
+| 沉稳男声 | `55e2df4f56fa45b19cf55abbff0e42c6` | 普法 · 科普 · 沉稳 |
+| 傲娇挑衅音 | `7889dc3800704d918b43c57a10a23b75` | 傲娇 · 挑衅 · 撒娇 |
 
 ## 隐私
 
