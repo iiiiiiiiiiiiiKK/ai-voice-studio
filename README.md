@@ -1,6 +1,6 @@
 # AI Voice Studio — 开源 AI 配音工作台
 
-内置 32 个 Fish Audio 克隆音色，支持 Fish Audio / MiniMax / 自定义 OpenAI 兼容接口三家，填入你自己的 API Key 即可生成语音、试听、导出；另有 TinyASR 本地语音转文字，浏览器里识别、不上传、不用 Key。无需注册本站账号，Key 只存在你自己的浏览器里。作者 [@oAdam新新](https://x.com/0xkillcoin)。
+内置 33 个 Fish Audio 克隆音色，支持 Fish Audio / MiniMax / 自定义 OpenAI 兼容接口三家，填入你自己的 API Key 即可生成语音、试听、导出；另有 TinyASR 本地语音转文字，浏览器里识别、不上传、不用 Key。无需注册本站账号，Key 只存在你自己的浏览器里。作者 [@oAdam新新](https://x.com/0xkillcoin)。
 
 ## 在线使用
 
@@ -13,7 +13,7 @@
 ## 功能
 
 - **Create**：三家服务商切换（Fish Audio / MiniMax / 自定义）
-  - Fish Audio：32 个内置音色 + 自定义 reference_id、模型选择（s3-pro-free 免费 / s2.1-pro 等付费）、语速
+  - Fish Audio：33 个内置音色 + 自定义 reference_id、模型选择（s3-pro-free 免费 / s2.1-pro 等付费）、语速
   - MiniMax：国内/国际区域、speech-02-hd 等模型、常用音色预设 + 手填 Voice ID、语速/音量/音调/情绪
   - 自定义：OpenAI 兼容接口（Base URL + API Key + Model + Voice），只允许 https 公网地址
   - 通用：MP3/WAV 格式、多版本保留、波形试听、导出与系统分享
@@ -62,6 +62,7 @@
 | 磁性低音炮 | `984bc2b0813d4dc0b35dceb7c1442e8b` | 磁性 · 低音炮 · 禁欲系 |
 | 情感FM音 | `2be16882d7a9409ca743b94527610cc3` | 耳语 · 治愈 · 情感FM |
 | 顿顿音 | `4bd221db42f44a448efc05cdc91cd3e0` | 清唱 · 治愈 · 浪漫 |
+| 骚骚音 | `0961532c9a0647659346f5de0a0c0f37` | 电台 · 耳语 · 撒娇 |
 
 ## 隐私
 
